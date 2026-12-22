@@ -15,6 +15,6 @@ Elasticities are calibrated at the unshifted point (60, $20). The slope multipli
 
 ## Rendering and extensions
 
-`src/main.tsx` updates the scenario on each range input event. The solver computes the intersection directly. `src/Chart.tsx` draws clipped SVG lines from their endpoints, with fixed axes of 0–120 units and $0–40. Pointer coordinates stay local to the chart. No network requests, sampled datasets or animation delays are needed for graph updates.
+`src/main.tsx` updates the scenario on each range input event. The solver computes the intersection directly. `src/Chart.tsx` draws clipped SVG lines from their endpoints, with a default view of 0–120 units and $0–40. Zoom changes the domain explicitly and slider input keeps it fixed. The graph uses a static SVG grid with five subdivisions per major interval. Pointer coordinates stay local to the chart. No network requests, sampled datasets or animation delays are needed for graph updates.
 
 For taxes, subsidies and tariffs, extend the solver with policy inputs and separate buyer and seller prices. For binding price limits, return quantities demanded, supplied and traded separately from the unconstrained equilibrium. Render these results as additional chart layers. Validate generated scenarios against the supported input ranges before passing them to the same solver. Add model cases in `tests/market.test.ts`.

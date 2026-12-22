@@ -19,6 +19,8 @@ Open the local URL printed by Vite (normally http://localhost:5173). No Python e
 
 ## Try a scenario
 
-Raise demand by 12 units. With the other settings unchanged, price rises from $20 to $23 (+15%) and quantity rises from 60 to 66 (+10%). The dashed demand line shows the original market. Hover to read coordinates. Reset restores all four sliders and keeps the selected theme.
+Raise demand by 12 units. With the other settings unchanged, price rises from $20 to $23 (+15%) and quantity rises from 60 to 66 (+10%). The dashed demand line shows the original market. Hover to read coordinates. Reset restores all four sliders and keeps the selected theme and zoom.
+
+Use **Original curves** to compare against the starting market and **Equilibrium guides** to project the intersection onto the axes. The graph toolbar zooms in or out around the equilibrium. The home button restores the original graph view without changing the sliders. On narrow screens, the graph stays above the scrolling controls.
 
 See the [architecture and equations](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).

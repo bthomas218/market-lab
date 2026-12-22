@@ -40,18 +40,18 @@ function Header() {
   }, [dark]);
   return (
     <header>
-      <div className="wrap flex items-center justify-between h-16">
+      <div className="topbar">
         <div className="flex items-center gap-3 font-bold text-2xl tracking-tight">
           <div className="flex items-end gap-1" aria-hidden>
             {[9, 18, 27].map((height) => (
               <i
                 key={height}
-                className="w-2 rounded-xs bg-teal-500"
+                className="w-2 rounded-xs bg-white"
                 style={{ height }}
               />
             ))}
           </div>
-          MarketLab
+          MarketLab <h1>Supply &amp; demand</h1>
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           <button
@@ -77,7 +77,7 @@ function Header() {
       >
         <h2>Model guide</h2>
         <p>
-          The original market clears at $20 and 60 units. Dashed blue and orange
+          The original market clears at $20 and 60 units. Dashed red and green
           lines mark the original curves when they differ from the solid lines.
         </p>
         <p>
@@ -107,10 +107,10 @@ function Metric({
 }) {
   const pct = Number(change.toFixed(1));
   return (
-    <div className="rounded-xl border border-(--line) p-3 sm:px-4">
-      <p className="text-sm font-medium">{label}</p>
-      <div className="flex flex-wrap items-center justify-between gap-1 mt-1">
-        <strong className="text-2xl sm:text-3xl tracking-tight">{value}</strong>
+    <div className="metric">
+      {label} <var>{label[0]}*</var>
+      <div className="contents">
+        <strong>{value}</strong>
         <span className="pill" data-trend={Math.sign(pct)}>
           {pct > 0 ? "+" : ""}
           {pct.toFixed(1)}%
@@ -120,30 +120,54 @@ function Metric({
   );
 }
 
-interface SliderProps {
-  name: keyof Scenario;
-  label: string;
-  hint: string;
-  value: number;
-  update: (name: keyof Scenario, value: number) => void;
-}
+const controls = [
+  ["demandShift", "Demand shift", "ΔD", "var(--red)"],
+  ["supplyShift", "Supply shift", "ΔS", "var(--green)"],
+  [
+    "demandElasticity",
+    "Demand elasticity",
+    <>
+      ε<sub>D</sub>
+    </>,
+    "#6042A6",
+  ],
+  [
+    "supplyElasticity",
+    "Supply elasticity",
+    <>
+      ε<sub>S</sub>
+    </>,
+    "#FA7E19",
+  ],
+] as const;
 
-function Slider({ name, label, hint, value, update }: SliderProps) {
+function Slider({
+  index,
+  value,
+  onChange,
+}: {
+  index: number;
+  value: number;
+  onChange: (v: number) => void;
+}) {
+  const [name, label, symbol, color] = controls[index];
   const shift = name.endsWith("Shift");
-  const min = shift ? -20 : 10,
-    max = shift ? 20 : 60;
-  // Integer ticks keep the original elasticity of 2/3 exact.
+  // Integer ticks preserve the exact 2/3 baseline.
   const scale = shift ? 1 : 30;
   const tick = Math.round(value * scale);
-  const color = name.startsWith("demand") ? "var(--blue)" : "var(--orange)";
-  const display = shift ? String(value) : value.toFixed(2);
+  const min = shift ? -20 : 10,
+    max = shift ? 20 : 60;
+  const display = value.toFixed(2);
   return (
-    <div className="slider">
-      <label htmlFor={name} style={{ color }} className="font-semibold">
-        {label}
-      </label>
-      <div className="flex items-center gap-3 my-1.5 text-sm">
-        {shift ? "−20" : "0.33"}
+    <div className="expression">
+      <span className="gutter">{index + 1}</span>
+      <div className="editor">
+        <div className="flex items-center gap-2">
+          <span className="size-4 rounded-full" style={{ background: color }} />
+          <label htmlFor={name}>{label}</label>
+          <var>{symbol}</var>
+          <output htmlFor={name}>{display}</output>
+        </div>
         <input
           id={name}
           type="range"
@@ -151,121 +175,106 @@ function Slider({ name, label, hint, value, update }: SliderProps) {
           max={max}
           value={tick}
           aria-valuetext={display}
-          style={{
-            color,
-            background: `linear-gradient(to right, currentColor ${(100 * (tick - min)) / (max - min)}%, var(--line) 0)`,
-          }}
-          onChange={(e) => update(name, e.target.valueAsNumber / scale)}
+          onChange={(e) => onChange(e.target.valueAsNumber / scale)}
         />
-        {shift ? "+20" : "2.0"}
-        <output
-          htmlFor={name}
-          className="rounded-lg border border-(--line) py-1.5 w-16 text-center font-semibold"
-        >
-          {display}
-        </output>
+        <div className="limits">
+          <span>{shift ? "−20" : "0.33"}</span>
+          <span>{shift ? "+20" : "2.00"}</span>
+        </div>
       </div>
-      <p className="text-[13px]">{hint}</p>
     </div>
+  );
+}
+
+function Toggle({
+  label,
+  checked,
+  set,
+}: {
+  label: string;
+  checked: boolean;
+  set: (v: boolean) => void;
+}) {
+  return (
+    <button
+      className="switch"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => set(!checked)}
+    >
+      {label}
+      <span />
+    </button>
   );
 }
 
 function App() {
   const [scenario, setScenario] = useState(defaults);
+  const [original, setOriginal] = useState(true);
+  const [guides, setGuides] = useState(true);
   const market = solve(scenario);
-  function update(name: keyof Scenario, value: number) {
-    setScenario((prev) => ({ ...prev, [name]: value }));
-  }
   return (
     <>
       <Header />
-      <main className="wrap py-7">
-        <div className="flex justify-between items-center gap-2 mb-6">
-          <div>
-            <h1 className="text-3xl sm:text-[40px] font-bold tracking-tight">
-              Supply &amp; demand
-            </h1>
-            <p className="mt-1 text-sm sm:text-lg">
-              Explore how market changes affect equilibrium.
-            </p>
-          </div>
-          <button onClick={() => setScenario(defaults)}>
-            <Icon name="reset" />
-            Reset
-          </button>
-        </div>
-        <div className="grid gap-5 lg:grid-cols-[1.7fr_1fr]">
-          <section className="flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-              <h2>Market equilibrium</h2>
-              <span className="pill" data-trend="1">
-                ● &nbsp;Live
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-3" aria-live="polite">
-              <Metric
-                label="Equilibrium price"
-                value={"$" + market.price.toFixed(2)}
-                change={market.priceChange}
-              />
-              <Metric
-                label="Equilibrium quantity"
-                value={market.quantity.toFixed(2)}
-                change={market.quantityChange}
-              />
-            </div>
-            <Chart
-              market={market}
-              changed={Object.entries(defaults).some(
-                ([key, value]) => scenario[key as keyof Scenario] !== value,
-              )}
-            />
-          </section>
-          <section className="space-y-5">
+      <main>
+        <aside>
+          <div className="panelTitle">
             <h2>
               <Icon name="controls" />
               Market controls
             </h2>
+            <button onClick={() => setScenario(defaults)}>
+              <Icon name="reset" />
+              Reset
+            </button>
+          </div>
+          {controls.map(([name], index) => (
             <Slider
-              name="demandShift"
-              label="Demand shift"
-              hint="Move left to reduce demand or right to increase it."
-              value={scenario.demandShift}
-              update={update}
+              key={name}
+              index={index}
+              value={scenario[name]}
+              onChange={(v) => setScenario((prev) => ({ ...prev, [name]: v }))}
             />
-            <Slider
-              name="supplyShift"
-              label="Supply shift"
-              hint="Move left to reduce supply or right to increase it."
-              value={scenario.supplyShift}
-              update={update}
+          ))}
+          <div className="options">
+            <Toggle
+              label="Original curves"
+              checked={original}
+              set={setOriginal}
             />
-            <h2 className="pt-4 border-t border-(--line)">Price elasticity</h2>
-            <Slider
-              name="demandElasticity"
-              label="Demand elasticity"
-              hint="How strongly buyers respond to price changes."
-              value={scenario.demandElasticity}
-              update={update}
+            <Toggle
+              label="Equilibrium guides"
+              checked={guides}
+              set={setGuides}
             />
-            <Slider
-              name="supplyElasticity"
-              label="Supply elasticity"
-              hint="How strongly sellers respond to price changes."
-              value={scenario.supplyElasticity}
-              update={update}
-            />
+          </div>
+          <section>
+            <h2>
+              <Icon name="insight" />
+              Market insights
+            </h2>
+            <p>{explain(scenario, market)}</p>
           </section>
-        </div>
-        <aside className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-          <h2 className="shrink-0">
-            <Icon name="insight" />
-            Market insights
-          </h2>
-          <p className="sm:border-l sm:pl-6 text-[15px]">
-            {explain(scenario, market)}
-          </p>
         </aside>
+        <article>
+          <div className="results" aria-live="polite">
+            <h2>
+              <i />
+              Equilibrium
+            </h2>
+            <Metric
+              label="Price"
+              value={"$" + market.price.toFixed(2)}
+              change={market.priceChange}
+            />
+            <Metric
+              label="Quantity"
+              value={market.quantity.toFixed(2)}
+              change={market.quantityChange}
+            />
+          </div>
+          <Chart market={market} original={original} guides={guides} />
+        </article>
       </main>
     </>
   );
