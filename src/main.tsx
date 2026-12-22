@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Chart } from "./Chart";
 import {
   applyLimit,
+  calculateSurplus,
   type PriceLimit,
   type Outcome,
   defaults,
@@ -103,6 +104,13 @@ function Header() {
           line shows the selected limit. Its solid segment marks unmet demand or
           unsold supply when the limit binds. Zoom out to see quantities beyond
           the axes.
+        </p>
+        <p>
+          Consumer surplus (red) is what buyers would have paid above the
+          transaction price. Producer surplus (green) is what sellers earn above
+          their costs. Both count only traded units, including shaded areas
+          beyond the axes. We assume the highest-value buyers and lowest-cost
+          sellers trade first.
         </p>
         <button onClick={() => guide.current?.close()}>Close</button>
       </dialog>
@@ -309,6 +317,7 @@ function App() {
   const market = solve(scenario);
   const [limit, setLimit] = useState<PriceLimit | null>(null);
   const outcome = limit ? applyLimit(market, limit) : null;
+  const surplus = calculateSurplus(market, outcome);
   return (
     <>
       <Header />
@@ -380,6 +389,10 @@ function App() {
             />
           </div>
           {outcome && <Results outcome={outcome} />}
+          <div className="surplus" aria-live="polite">
+            <span>Consumer surplus <b>${surplus.consumer.toFixed(2)}</b></span>
+            <span>Producer surplus <b>${surplus.producer.toFixed(2)}</b></span>
+          </div>
           <Chart
             outcome={outcome}
             market={market}

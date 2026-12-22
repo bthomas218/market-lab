@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyLimit, defaults, solve, baseline } from "../src/market.ts";
+import { applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/market.ts";
 
 test("matches the original linear market", () => {
   assert.equal(baseline.demand(0), 100);
@@ -87,4 +87,52 @@ test("extreme prices never yield negative trade", () => {
     assert.equal(o.traded, 0);
     assert.equal(o.gap, 180);
   }
+});
+
+test("surplus follows shifts and asymmetric elasticities", () => {
+  for (const [changes, consumer, producer] of [
+    [{}, 900, 900],
+    [{ demandShift: 12 }, 1089, 1089],
+    [{ supplyShift: 12 }, 1089, 1089],
+    [{ demandElasticity: 1 }, 600, 900],
+    [{ supplyElasticity: 1 }, 900, 600],
+  ] as const) {
+    const market = solve({ ...defaults, ...changes });
+    assert.deepEqual(calculateSurplus(market), { consumer, producer });
+  }
+});
+
+test("binding limits redistribute gains on the 50 units traded", () => {
+  for (const [kind, price, consumer, producer] of [
+    ["Ceiling", 15, 1125, 625],
+    ["Floor", 25, 625, 1125],
+  ] as const) {
+    const outcome = applyLimit(baseline, { kind, price });
+    assert.deepEqual(calculateSurplus(baseline, outcome), { consumer, producer });
+  }
+});
+
+test("surplus matches integrated gains across control extremes", () => {
+  for (const demandShift of [-20, 20])
+    for (const supplyShift of [-20, 20])
+      for (const demandElasticity of [1 / 3, 2])
+        for (const supplyElasticity of [1 / 3, 2]) {
+          const m = solve({ demandShift, supplyShift, demandElasticity, supplyElasticity });
+          const equilibrium = calculateSurplus(m);
+          for (const kind of ["Ceiling", "Floor"] as const)
+            for (const price of [0, 15, m.price, 25, 40]) {
+              const o = applyLimit(m, { kind, price });
+              const result = calculateSurplus(m, o);
+              if (!o.binding) assert.deepEqual(result, equilibrium);
+              if (!o.traded) assert.deepEqual(result, { consumer: 0, producer: 0 });
+              const { consumer, producer } = result;
+              assert.ok(consumer >= 0 && producer >= 0);
+              const total = consumer + producer;
+              assert.ok(total <= equilibrium.consumer + equilibrium.producer + 1e-8);
+              // The midpoint rule is exact for linear marginal gains.
+              const mid = o.traded / 2;
+              const gains = o.traded * (m.demandPrice(mid) - m.supplyPrice(mid));
+              assert.ok(Math.abs(total - gains) < 1e-8);
+            }
+        }
 });

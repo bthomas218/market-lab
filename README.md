@@ -34,3 +34,14 @@ Choose **Ceiling** or **Floor** in row 5 and drag the price limit from $0 to $40
 - In both cases 50 units trade. A nonbinding limit leaves the market at equilibrium.
 
 The purple dashed line marks the limit. Its solid segment shows the gap. Zoom out if an endpoint falls outside the graph. Select **Off** to remove the limit while preserving shifts and elasticities. **Reset** also restores the four original sliders.
+
+## Consumer and producer surplus
+
+Red shading shows buyers’ gains from paying less than their willingness to pay.
+Green shading shows sellers’ gains above their costs. At equilibrium in the
+default market, each group gains $900. A $15 ceiling reduces trade to 50 units,
+giving buyers $1,125 and sellers $625. A $25 floor reverses those amounts.
+
+The model assumes the highest-value buyers and lowest-cost sellers trade first.
+Totals include the full curves, even where shading extends outside the graph.
+The default supply curve starts at −$10.

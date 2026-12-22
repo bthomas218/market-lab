@@ -22,3 +22,22 @@ For taxes, subsidies and tariffs, extend the solver with policy inputs and separ
 ## Price controls
 
 The UI passes one optional ceiling or floor to `applyLimit` after solving for the unconstrained equilibrium. The effective price is min(P*, ceiling) or max(P*, floor). A limit equal to P* produces no gap. For binding limits, evaluate each curve at the controlled price and clamp quantities to zero. Assuming no government purchases or alternative markets, trade is the smaller of demand and supply. Excess demand is a shortage and excess supply is a surplus. The chart clips the segment to the viewport while the results show the full gap.
+
+## Surplus
+
+The solver exposes inverse prices for quantity x using the same slope magnitudes
+d = 3 Ed and a = 3 Es as the forward curves.
+
+- Pd(x) = 20 + (60 + D − x) / d
+- Ps(x) = 20 + (x − 60 − S) / a
+
+For transaction price P and traded quantity Q from the price-control outcome
+(or equilibrium when controls are off), `calculateSurplus` integrates the
+linear curves exactly.
+
+- Consumer surplus = Q × (Pd(0) + Pd(Q) − 2P) / 2
+- Producer surplus = Q × (2P − Ps(0) − Ps(Q)) / 2
+
+Efficient rationing assigns trades to the highest-value buyers and lowest-cost
+sellers. No trade yields zero gains. Negative marginal costs are retained.
+Only the SVG polygons are clipped to the viewport.

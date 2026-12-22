@@ -104,6 +104,16 @@ export function Chart({
       );
     });
   }
+  const traded = outcome?.traded ?? market.quantity;
+  const paid = outcome?.price ?? market.price;
+  function area(priceAt: (quantity: number) => number) {
+    return [
+      [0, paid],
+      [0, priceAt(0)],
+      [traded, priceAt(traded)],
+      [traded, paid],
+    ].map(([q, p]) => `${x(q)},${y(p)}`).join(" ");
+  }
   const limitY = outcome ? y(outcome.limit.price) : 0;
   const visible = cx >= 0 && cx <= 100 && cy >= 0 && cy <= 100;
   return (
@@ -146,6 +156,13 @@ export function Chart({
           aria-label={`Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
         >
           {paper}
+          {traded > 0 && (
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"
+              overflow="hidden" pointerEvents="none" fillOpacity={0.17}>
+              <polygon points={area(market.demandPrice)} fill="var(--red)" />
+              <polygon points={area(market.supplyPrice)} fill="var(--green)" />
+            </svg>
+          )}
           {original && curves(baseline, true)}
           {curves(market)}
           {guides && visible && (

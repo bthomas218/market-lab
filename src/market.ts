@@ -21,6 +21,8 @@ export function solve(s: Scenario) {
     quantity,
     demand,
     supply,
+    demandPrice: (units: number) => p + (q + s.demandShift - units) / d,
+    supplyPrice: (units: number) => p + (units - q - s.supplyShift) / a,
     priceChange: ((price - p) / p) * 100,
     quantityChange: ((quantity - q) / q) * 100,
   };
@@ -81,3 +83,16 @@ export function applyLimit(m: Market, limit: PriceLimit) {
   };
 }
 export type Outcome = ReturnType<typeof applyLimit>;
+
+export type Surplus = { consumer: number; producer: number };
+
+export function calculateSurplus(m: Market, outcome: Outcome | null = null): Surplus {
+  const p = outcome?.price ?? m.price;
+  const q = outcome?.traded ?? m.quantity;
+  if (!q) return { consumer: 0, producer: 0 };
+  // Efficient rationing selects the highest valuations and lowest costs first.
+  return {
+    consumer: (q / 2) * (m.demandPrice(0) + m.demandPrice(q) - 2 * p),
+    producer: (q / 2) * (2 * p - m.supplyPrice(0) - m.supplyPrice(q)),
+  };
+}

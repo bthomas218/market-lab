@@ -441,7 +441,7 @@ strong {
     z-index: 2;
     background: var(--paper);
     height: 48dvh;
-    min-height: 280px;
+    min-height: 330px;
     border-bottom: 1px solid var(--line);
   }
   aside {
@@ -615,6 +615,34 @@ strong {
     font-size: 10px;
   }
   article:has(.outcome) {
-    min-height: 340px;
+    min-height: 390px;
+  }
+}
+.surplus {
+  display: flex;
+  justify-content: space-evenly;
+  text-align: center;
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.surplus span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.surplus span:last-child::before {
+  background: var(--green);
+}
+.surplus b {
+  font-family: JetBrains, monospace;
+}
+@media (max-width: 580px) {
+  .surplus b {
+    display: block;
   }
 }
