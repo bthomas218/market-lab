@@ -22,4 +22,16 @@ The roadmap for the Marketlab application outlines the planned features and impr
 
 - [ ] Implement tariffs and international trade controls
 - [ ] Implement real-world economic data integration
-- [ ] Implement AI-generated scenarios and economic analysis
+
+**Phase 4: AI Integration**
+
+- [ ] User-submitted scenarios
+- [ ] AI-driven scenario interpretation and analysis
+- [ ] Interactive graph with AI explanation
+
+**Phase 5: Deployment and Maintenance**
+
+- [ ] Upload code to github
+- [ ] Deploy the application to a public hosting platform
+- [ ] Implement automated testing and continuous integration
+- [ ] Establish a maintenance schedule for updates and bug fixes
