@@ -114,3 +114,25 @@ reference. Government interventions include trade flows and prices in open mode.
 The historical loader supplies a snapshot to startWorld in src/features/market/lib/world.ts. Its fixed closed-economy reference uses observed price and quantity with the selected elasticity magnitudes. Curves and welfare are model estimates. Percentage shifts translate to absolute quantities before solving. simulateWorld compares actual policy or trade outcomes with the reference, using the existing welfare benchmarks. The chart accepts an optional anchor and commodity unit for scaling. Tab state lasts for the browser session until reload.
 
 Both simulation tabs render MarketControls. Each tab owns its simulation and reset behavior. Passing a historical observation scales shifts, policy amounts and trade controls to that baseline.
+
+### Real World Market files
+
+[MarketLab v2 example](examples/wheat-2023.json) extends the v1 envelope with
+`mode: "real_world"`, a snake_case market identifier, country, bundled price and
+quantity citations in `data_sources`, and the observed `baseline` with units.
+The importer resolves the US catalog entry locally and checks its values and
+citations. Unsupported years (including 2025) are rejected. No URL is fetched.
+
+`modeling_assumptions` holds signed calibration elasticities, provenance,
+linear competitive model assumptions, horizon and current economy mode.
+Custom estimates use an unspecified horizon unless the file declares short run.
+`simulation_parameters` records current signed elasticities, percentage shifts
+and per-unit interventions. These must agree with the exact scenario settings
+in quantity units and positive elasticity magnitudes, policy and trade.
+Display settings restore the theme, overlays and viewport. The required results
+object may be empty. Import recomputes results and reset uses the frozen baseline.
+
+Graph exports sample 121 evenly spaced quantities plus exact baseline, equilibrium
+and relevant intervention endpoints. Optional comparison rows contain baseline,
+simulated value, absolute difference and units. Sources and assumptions are
+independently selectable in CSV. PNG uses the active chart.

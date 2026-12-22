@@ -60,7 +60,7 @@ A $4 subsidy increases trade to 64 units and costs $256.
 
 ## Export and import
 
-Choose **Export** in the header. All six data categories start selected.
+Choose **Export** in the header. All available data categories start selected.
 
 - **CSV** downloads a ZIP. Supply and demand data produces `marketlab-graph.csv` with price coordinates by quantity. Other categories produce `marketlab-metrics.csv` with one metric per row. Select government interventions with curves to include policy endpoints. Import the CSVs into a spreadsheet or use Python to analyze them.
 - **PNG** saves the current graph, theme, zoom and overlays at 1×, 2× (default) or 4×. Check the preview for dimensions. Hover guides and controls are excluded.
@@ -94,7 +94,11 @@ Turn the quota off to compare outcomes without losing the slider setting.
 
 ### Real World Market
 
-Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit. File import and export remain available only in Hypothetical Market.
+Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit.
+
+Choose **Import** on Real World Market even before loading data. Try the [2023 wheat simulation](docs/examples/wheat-2023.json) with a 10% supply reduction. Review the settings and confirm. Reset restores the frozen calibration. Only complete MarketLab v2 exports for bundled US observations from 2021–2023 are supported here. Use Hypothetical Market for v1 files.
+
+After loading a valid simulation, **Export** offers PNG, JSON and CSV. JSON always saves sources, assumptions and settings, even when optional results are cleared. The CSV ZIP can also include `marketlab-sources.csv`, `marketlab-assumptions.csv` and `marketlab-comparison.csv`.
 
 ### Source layout
 

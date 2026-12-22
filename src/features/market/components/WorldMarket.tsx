@@ -1,5 +1,5 @@
 import { MarketControls } from "./MarketControls";
-import { useState } from "react";
+import type { WorldSimulation } from "../lib/worldSimulation";
 import { Chart, paper } from "../../charting/components/Chart";
 import { MarketLoader } from "./RealMarket";
 import { initialView } from "../lib/simulation";
@@ -8,16 +8,13 @@ import type { MarketObservation } from "../lib/observations";
 
 const format = (v: number) => v.toLocaleString("en-US", {maximumFractionDigits: 3});
 
-export function WorldMarket() {
-  const [state, set] = useState<ReturnType<typeof startWorld>>();
-  const [view, setView] = useState(initialView);
-  const [original, show] = useState(true);
-  const [guides, guide] = useState(true);
-  function load(row: MarketObservation) {
-    set(startWorld(row));
-    setView(initialView);
-    show(true);
-    guide(true);
+export function WorldMarket({state,set,theme}:{
+  state?:WorldSimulation;
+  set:(state:WorldSimulation)=>void;
+  theme:WorldSimulation["display"]["theme"];
+}) {
+  function load(row:MarketObservation) {
+    set({...startWorld(row),horizon:row===state?.row ? state.horizon : undefined,display:{theme,view:initialView,originalCurves:true,equilibriumGuides:true}});
   }
   const loader = <div className="real p-5 space-y-3">
     <h2 className="text-2xl">Real World Market</h2>
@@ -31,11 +28,15 @@ export function WorldMarket() {
     </div>
   </div></main>;
 
+  const {view,originalCurves:original,equilibriumGuides:guides}=state.display;
+  const display=(patch:Partial<WorldSimulation["display"]>)=>set({...state,display:{...state.display,...patch}});
+  const setView=(view:typeof initialView)=>display({view});
+  const show=(originalCurves:boolean)=>display({originalCurves});
+  const guide=(equilibriumGuides:boolean)=>display({equilibriumGuides});
   const {row, scenario, policy, trade, anchor} = state;
   const {market,t,unit,outcome,rows,valid} = simulateWorld(state);
   const update = (patch: Partial<typeof state>) => {
-    set({...state,...patch});
-    setView(initialView);
+    set({...state,...patch,display:{...state.display,view:initialView}});
   };
   return <main className="world">
     <aside>

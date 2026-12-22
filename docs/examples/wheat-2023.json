@@ -1,0 +1,76 @@
+{
+  "application": "MarketLab",
+  "schemaVersion": 2,
+  "exportedAt": "2026-12-22T12:00:00.000Z",
+  "scenario": {
+    "demandShift": 0,
+    "supplyShift": -181.1977,
+    "demandElasticity": 0.4,
+    "supplyElasticity": 0.6
+  },
+  "policy": null,
+  "trade": {
+    "open": false,
+    "worldPrice": 6.96,
+    "tariff": 0,
+    "quotaEnabled": false,
+    "quota": 181.1977
+  },
+  "display": {
+    "theme": "light",
+    "originalCurves": true,
+    "equilibriumGuides": true,
+    "view": {
+      "level": 2,
+      "left": 0,
+      "bottom": 0
+    }
+  },
+  "results": {},
+  "mode": "real_world",
+  "market": "wheat",
+  "country": "United States",
+  "data_sources": [
+    {
+      "provider": "USDA",
+      "url": "https://esmis.nal.usda.gov/sites/default/release-files/k35694332/4m90gs04k/gm80ks139/cpvl0225.pdf#page=8",
+      "observation_year": 2023,
+      "data_type": "bundled",
+      "metric": "price"
+    },
+    {
+      "provider": "USDA",
+      "url": "https://esmis.nal.usda.gov/sites/default/release-files/k3569432s/ns065v292/tm70ph00b/cropan24.pdf",
+      "observation_year": 2023,
+      "data_type": "bundled",
+      "metric": "quantity"
+    }
+  ],
+  "baseline": {
+    "price": 6.96,
+    "quantity": 1811.977,
+    "currency": "USD",
+    "price_unit": "bushel",
+    "quantity_unit": "million_bushels"
+  },
+  "modeling_assumptions": {
+    "demand_elasticity": -0.4,
+    "supply_elasticity": 0.6,
+    "elasticity_source": "user_assumed",
+    "curve_type": "linear",
+    "market_structure": "perfect_competition",
+    "market_type": "closed",
+    "time_horizon": "short_run",
+    "calibration_method": "elasticity_based"
+  },
+  "simulation_parameters": {
+    "supply_shift_percent": -10,
+    "demand_shift_percent": 0,
+    "demand_elasticity": -0.4,
+    "supply_elasticity": 0.6,
+    "tax_per_unit": 0,
+    "subsidy_per_unit": 0,
+    "price_ceiling": null,
+    "price_floor": null
+  }
+}

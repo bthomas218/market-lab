@@ -45,7 +45,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Display baseline vs. simulated curves
 - [x] Compare historical and simulated economic metrics
 - [x] Enable international trade controls
-- [ ] Export data sources and modeling assumptions
+- [x] Export data sources and modeling assumptions
 
 ### Acceptance Criteria
 
@@ -65,6 +65,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [ ] Implement structured simulation commands
 - [ ] Validate AI-generated parameters
 - [ ] Implement natural-language simulation controls
+- [ ] Implement AI-generated graph explanations
 
 **Phase 6: Deployment and Maintenance**
 

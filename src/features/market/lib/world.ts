@@ -8,7 +8,7 @@ export function startWorld(row: MarketObservation) {
     demandElasticity: -row.demand, supplyElasticity: row.supply,
   };
   return {
-    row, anchor: solve(scenario, row), scenario,
+    row, anchor: solve({...scenario}, row), scenario,
     trade: {...tradeDefaults, worldPrice: row.price, quota: row.quantity / 10},
     policy: null as Simulation["policy"],
   };

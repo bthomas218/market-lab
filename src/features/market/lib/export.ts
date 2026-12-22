@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
-import { applyTrade, baseline, solve, statistics, reference } from "./market.ts";
+import { applyTrade, baseline as defaultBaseline, solve, statistics, reference as defaultReference } from "./market.ts";
 import { levels, type Simulation } from "./simulation.ts";
 
 export const categories = {
@@ -13,9 +13,11 @@ export const categories = {
 export type Category = keyof typeof categories;
 export const all = Object.keys(categories) as Category[];
 
-export function snapshot(sim: Simulation, selected: Category[]) {
+export function snapshot(sim: Simulation, selected: Category[], baseline = defaultBaseline) {
+  const world = baseline !== defaultBaseline;
+  const reference = world ? baseline : defaultReference;
   const { scenario, policy, display } = sim;
-  const m = solve(scenario);
+  const m = solve(scenario, reference);
   const closed = statistics(m, policy);
   const trade = sim.trade?.open ? applyTrade(m, sim.trade, policy) : null;
   const { welfare, elasticity, ...flows } = trade ?? closed;
@@ -25,15 +27,21 @@ export function snapshot(sim: Simulation, selected: Category[]) {
   const points = new Set<number>();
   const includePolicy = selected.includes("intervention") && policy;
   if (selected.includes("curves")) {
+    const span = world ? Math.max(2 * baseline.quantity,
+      1.2 * Math.max(quantity, i.demanded, i.supplied)) : 120;
     const end = Math.ceil(
       Math.max(
-        120,
-        left + 120 * levels[level],
+        world ? 2 * baseline.quantity : 120,
+        left + span * levels[level],
+        world ? quantity : 0,
         includePolicy || trade ? i.demanded : 0,
         includePolicy || trade ? i.supplied : 0,
       ),
     );
-    for (let q = 0; q <= end; q++) points.add(q);
+    if (world) {
+      for (let j = 0; j <= 120; j++) points.add(end * j / 120);
+      points.add(baseline.quantity);
+    } else for (let q = 0; q <= end; q++) points.add(q);
     points.add(quantity);
     if (trade)
       [trade.demanded, trade.supplied, trade.production, trade.consumption].forEach(q => points.add(q));
@@ -102,7 +110,7 @@ export function snapshot(sim: Simulation, selected: Category[]) {
   };
 }
 
-function csv(rows: unknown[][]) {
+export function csv(rows: unknown[][]) {
   return strToU8(
     rows
       .map((row) =>
@@ -117,7 +125,7 @@ function csv(rows: unknown[][]) {
       .join("\r\n") + "\r\n",
   );
 }
-function unit(key: string) {
+export function unit(key: string) {
   if (key === "quota") return "Units";
   if (key === "quotaBinding" || key === "quotaEnabled") return "";
   if (["priceChange", "quantityChange"].includes(key)) return "%";
@@ -129,9 +137,9 @@ function unit(key: string) {
   if (/Setting|Point|Elasticity/.test(key)) return "Ratio";
   return ["status", "economy", "kind", "currency", "assumptions"].includes(key) ? "" : "USD";
 }
-export function archive(data: ReturnType<typeof snapshot>) {
+export function archive(data: ReturnType<typeof snapshot>, files: Record<string, Uint8Array> = {}, metricUnit: (key:string)=>string = unit) {
   const { curves, ...metrics } = data.results;
-  const files: Record<string, Uint8Array> = {};
+
   if (curves)
     files["marketlab-graph.csv"] = csv([
       Object.keys(curves[0]),
@@ -142,7 +150,7 @@ export function archive(data: ReturnType<typeof snapshot>) {
       categories[group as Category],
       key,
       value,
-      unit(key),
+      metricUnit(key),
     ]),
   );
   if (rows.length)

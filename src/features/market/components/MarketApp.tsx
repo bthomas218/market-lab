@@ -19,8 +19,9 @@ import {FileDialogs} from "./FileDialogs";
 import { Icon } from "../../../components/Icon";
 import { MarketControls } from "./MarketControls";
 import { WorldMarket } from "./WorldMarket";
+import type { WorldSimulation } from "../lib/worldSimulation";
 const tabs = ["Hypothetical Market", "Historical Market", "Real World Market"];
-function Header({real,setReal,sim,restore}:{real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
+function Header({real,setReal,sim,restore,files}:{files:React.ReactNode;real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
   const dark=sim.display.theme==="dark";
   const guide = useRef<HTMLDialogElement>(null);
 
@@ -45,7 +46,7 @@ function Header({real,setReal,sim,restore}:{real:number;setReal:(v:number)=>void
           <nav>{tabs.map((label,i) => <button key={label} aria-pressed={real === i} onClick={()=>setReal(i)}>{label}</button>)}</nav>
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
-          {!real && <FileDialogs sim={sim} restore={restore}/>}
+          {files}
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
@@ -161,6 +162,7 @@ export function MarketApp() {
   const [original, setOriginal] = useState(true);
   const [guides, setGuides] = useState(true);
   const [view,setView]=useState(initialView);
+  const [world,setWorld]=useState<WorldSimulation>();
   const [theme,setTheme]=useState<"light"|"dark">(localStorage.theme==="dark"?"dark":"light");
   const [trade, setTrade] = useState(tradeDefaults);
   function restore({trade,scenario,policy,display}:Simulation){
@@ -178,11 +180,15 @@ export function MarketApp() {
   const unit = !t && limit && "amount" in limit ? applyUnitPolicy(market, limit) : null;
   const outcome = !t && limit && "price" in limit ? applyLimit(market, limit) : null;
   const surplus = t?.welfare ?? calculateSurplus(market, unit ?? outcome);
+  const sim={trade,scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}};
+  const files=real===1 ? null : <FileDialogs key={real} sim={sim} restore={restore}
+    real={real===2} world={world && {...world,display:{...world.display,theme}}}
+    restoreWorld={value=>{setWorld(value);setTheme(value.display.theme)}}/>;
   return (
     <>
-      <Header real={real} setReal={setReal} restore={restore} sim={{trade,scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}}} />
+      <Header files={files} real={real} setReal={setReal} restore={restore} sim={sim} />
       <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket/></Activity>
-      <Activity mode={real === 2 ? "visible" : "hidden"}><WorldMarket/></Activity>
+      <Activity mode={real === 2 ? "visible" : "hidden"}><WorldMarket state={world} set={setWorld} theme={theme}/></Activity>
       {real === 0 && <main>
         <aside>
           <MarketControls scenario={scenario} setScenario={setScenario}

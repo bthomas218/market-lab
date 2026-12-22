@@ -1,7 +1,6 @@
 // Serialize the live plot with its HTML labels and resolved SVG theme colors.
-export async function renderGraph(scale: number) {
+export async function renderGraph(scale: number, source: HTMLElement) {
   await document.fonts.ready;
-  const source = document.querySelector<HTMLElement>(".canvas")!;
   const { width, height } = source.getBoundingClientRect();
   const canvas = document.createElement("canvas");
   if (
