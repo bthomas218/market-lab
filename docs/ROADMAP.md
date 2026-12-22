@@ -8,8 +8,8 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Display equilibrium price and quantity
 - [x] Visualize supply, demand, and equilibrium points on a graph
 - [x] Implement dynamic updates to the graph as user controls change
-- [ ] Implement price ceiling and floor controls
-- [ ] Implement Shortage and surplus controls
+- [x] Implement price ceiling and floor controls
+- [x] Calculate and visualize shortages and surpluses under price controls
 
 **Phase 2: Intermediate Features**
 

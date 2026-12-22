@@ -24,3 +24,13 @@ Raise demand by 12 units. With the other settings unchanged, price rises from $2
 Use **Original curves** to compare against the starting market and **Equilibrium guides** to project the intersection onto the axes. The graph toolbar zooms in or out around the equilibrium. The home button restores the original graph view without changing the sliders. On narrow screens, the graph stays above the scrolling controls.
 
 See the [architecture and equations](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
+
+## Price controls
+
+Choose **Ceiling** or **Floor** in row 5 and drag the price limit from $0 to $40 in $0.25 steps. The top row keeps the unconstrained equilibrium for comparison. The row below shows the resulting price, quantities demanded and supplied, trade volume and gap.
+
+- At the default settings a $15 ceiling creates a shortage of 20 units. Buyers demand 70 and sellers supply 50.
+- A $25 floor creates a surplus of 20 units. Sellers supply 70 and buyers demand 50.
+- In both cases 50 units trade. A nonbinding limit leaves the market at equilibrium.
+
+The purple dashed line marks the limit. Its solid segment shows the gap. Zoom out if an endpoint falls outside the graph. Select **Off** to remove the limit while preserving shifts and elasticities. **Reset** also restores the four original sliders.

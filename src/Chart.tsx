@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { baseline, type Market } from "./market";
+import { baseline, type Market, type Outcome } from "./market";
 
 const levels = [2, 1.5, 1, 0.75, 0.5, 0.25];
 const ticks = (count: number) => Array.from({ length: count + 1 }, (_, i) => i);
@@ -32,10 +32,12 @@ const paper = (
 );
 
 export function Chart({
+  outcome,
   market,
   original,
   guides,
 }: {
+  outcome: Outcome | null;
   market: Market;
   original: boolean;
   guides: boolean;
@@ -102,6 +104,7 @@ export function Chart({
       );
     });
   }
+  const limitY = outcome ? y(outcome.limit.price) : 0;
   const visible = cx >= 0 && cx <= 100 && cy >= 0 && cy <= 100;
   return (
     <div className="canvas">
@@ -151,6 +154,41 @@ export function Chart({
               <line x1={cx + "%"} x2={cx + "%"} y1={cy + "%"} y2="100%" />
             </g>
           )}
+          {outcome && (
+            <g stroke="var(--policy)" strokeWidth="2">
+              <line
+                y1={limitY + "%"}
+                y2={limitY + "%"}
+                x2="100%"
+                strokeDasharray="9 5"
+              />
+              {outcome.binding && (
+                <>
+                  <line
+                    x1={x(outcome.supplied) + "%"}
+                    x2={x(outcome.demanded) + "%"}
+                    y1={limitY + "%"}
+                    y2={limitY + "%"}
+                    strokeWidth="5"
+                  />
+                  <circle
+                    cx={x(outcome.demanded) + "%"}
+                    cy={limitY + "%"}
+                    r="6"
+                    fill="var(--red)"
+                    stroke="var(--paper)"
+                  />
+                  <circle
+                    cx={x(outcome.supplied) + "%"}
+                    cy={limitY + "%"}
+                    r="6"
+                    fill="var(--green)"
+                    stroke="var(--paper)"
+                  />
+                </>
+              )}
+            </g>
+          )}
           {hover && (
             <g stroke="var(--muted)" strokeDasharray="3 4">
               <line x1={x(hover.q) + "%"} x2={x(hover.q) + "%"} y2="100%" />
@@ -158,13 +196,30 @@ export function Chart({
             </g>
           )}
         </svg>
+        {outcome && (
+          <span
+            className="policyLabel"
+            style={{
+              top: constrain(limitY, 0, 100) + "%",
+              transform:
+                limitY < 12
+                  ? "translateY(5px)"
+                  : "translateY(calc(-100% - 5px))",
+            }}
+          >
+            {outcome.limit.kind} ${outcome.limit.price.toFixed(2)}{" "}
+            {limitY < 0 ? "↑" : limitY > 100 ? "↓" : ""}
+          </span>
+        )}
         {visible && (
           <div className="point" style={{ left: cx + "%", top: cy + "%" }}>
             <div
               className="bubble"
               style={{
                 [cx > 55 ? "right" : "left"]: 14,
-                [cy < 20 ? "top" : "bottom"]: 18,
+                [cy < 20 || (outcome && limitY < cy && cy - limitY < 20)
+                  ? "top"
+                  : "bottom"]: 18,
               }}
             >
               <var>E</var> ({fmt(market.quantity)}, {fmt(market.price)})

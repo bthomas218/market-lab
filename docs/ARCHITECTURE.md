@@ -17,4 +17,8 @@ Elasticities are calibrated at the unshifted point (60, $20). The slope multipli
 
 `src/main.tsx` updates the scenario on each range input event. The solver computes the intersection directly. `src/Chart.tsx` draws clipped SVG lines from their endpoints, with a default view of 0–120 units and $0–40. Zoom changes the domain explicitly and slider input keeps it fixed. The graph uses a static SVG grid with five subdivisions per major interval. Pointer coordinates stay local to the chart. No network requests, sampled datasets or animation delays are needed for graph updates.
 
-For taxes, subsidies and tariffs, extend the solver with policy inputs and separate buyer and seller prices. For binding price limits, return quantities demanded, supplied and traded separately from the unconstrained equilibrium. Render these results as additional chart layers. Validate generated scenarios against the supported input ranges before passing them to the same solver. Add model cases in `tests/market.test.ts`.
+For taxes, subsidies and tariffs, extend the solver with policy inputs and separate buyer and seller prices. Validate generated scenarios against the supported input ranges before passing them to the same solver. Add model cases in `tests/market.test.ts`.
+
+## Price controls
+
+The UI passes one optional ceiling or floor to `applyLimit` after solving for the unconstrained equilibrium. The effective price is min(P*, ceiling) or max(P*, floor). A limit equal to P* produces no gap. For binding limits, evaluate each curve at the controlled price and clamp quantities to zero. Assuming no government purchases or alternative markets, trade is the smaller of demand and supply. Excess demand is a shortage and excess supply is a surplus. The chart clips the segment to the viewport while the results show the full gap.

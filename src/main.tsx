@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Chart } from "./Chart";
-import { defaults, solve, explain, type Scenario } from "./market";
+import {
+  applyLimit,
+  type PriceLimit,
+  type Outcome,
+  defaults,
+  solve,
+  explain,
+  type Scenario,
+} from "./market";
 import "./style.css";
 
 const paths = {
@@ -89,6 +97,12 @@ function Header() {
           Elasticity rotates each line around that point before applying shifts.
           On a straight line elasticity varies along the curve. Percent changes
           always use the original market.
+        </p>
+        <p>
+          A ceiling caps the price and a floor sets a minimum. The purple dashed
+          line shows the selected limit. Its solid segment marks unmet demand or
+          unsold supply when the limit binds. Zoom out to see quantities beyond
+          the axes.
         </p>
         <button onClick={() => guide.current?.close()}>Close</button>
       </dialog>
@@ -208,11 +222,93 @@ function Toggle({
   );
 }
 
+function PriceControls({
+  limit,
+  set,
+}: {
+  limit: PriceLimit | null;
+  set: (value: PriceLimit | null) => void;
+}) {
+  return (
+    <div className="expression">
+      <span className="gutter">5</span>
+      <div className="editor">
+        <div className="flex items-center gap-2">
+          <span className="size-4 rounded-full bg-(--policy)" />
+          <label htmlFor={limit ? "limit" : undefined}>
+            Price {limit ? limit.kind.toLowerCase() : "controls"}
+          </label>
+          {limit && <output htmlFor="limit">${limit.price.toFixed(2)}</output>}
+        </div>
+        <div className="modes" role="group" aria-label="Price controls">
+          {(["Off", "Ceiling", "Floor"] as const).map((kind) => (
+            <button
+              key={kind}
+              aria-pressed={(limit?.kind ?? "Off") === kind}
+              onClick={() => {
+                if (limit?.kind !== kind)
+                  set(
+                    kind === "Off"
+                      ? null
+                      : { kind, price: kind === "Ceiling" ? 15 : 25 },
+                  );
+              }}
+            >
+              {kind}
+            </button>
+          ))}
+        </div>
+        {limit && (
+          <>
+            <input
+              id="limit"
+              type="range"
+              min={0}
+              max={40}
+              step={0.25}
+              value={limit.price}
+              onChange={(e) => set({ ...limit, price: e.target.valueAsNumber })}
+            />
+            <div className="limits">
+              <span>$0</span>
+              <span>$40</span>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Results({ outcome: o }: { outcome: Outcome }) {
+  return (
+    <div className="outcome" aria-live="polite">
+      <span>
+        {o.status} <b>{o.gap.toFixed(2)}</b>
+      </span>
+      <span>
+        Price <b>${o.price.toFixed(2)}</b>
+      </span>
+      <span>
+        Demanded <b>{o.demanded.toFixed(2)}</b>
+      </span>
+      <span>
+        Supplied <b>{o.supplied.toFixed(2)}</b>
+      </span>
+      <span>
+        Traded <b>{o.traded.toFixed(2)}</b>
+      </span>
+    </div>
+  );
+}
+
 function App() {
   const [scenario, setScenario] = useState(defaults);
   const [original, setOriginal] = useState(true);
   const [guides, setGuides] = useState(true);
   const market = solve(scenario);
+  const [limit, setLimit] = useState<PriceLimit | null>(null);
+  const outcome = limit ? applyLimit(market, limit) : null;
   return (
     <>
       <Header />
@@ -223,7 +319,12 @@ function App() {
               <Icon name="controls" />
               Market controls
             </h2>
-            <button onClick={() => setScenario(defaults)}>
+            <button
+              onClick={() => {
+                setScenario(defaults);
+                setLimit(null);
+              }}
+            >
               <Icon name="reset" />
               Reset
             </button>
@@ -236,6 +337,7 @@ function App() {
               onChange={(v) => setScenario((prev) => ({ ...prev, [name]: v }))}
             />
           ))}
+          <PriceControls limit={limit} set={setLimit} />
           <div className="options">
             <Toggle
               label="Original curves"
@@ -253,7 +355,11 @@ function App() {
               <Icon name="insight" />
               Market insights
             </h2>
-            <p>{explain(scenario, market)}</p>
+            {outcome && <p>{outcome.explanation}</p>}
+            {(!outcome ||
+              controls.some(([key]) => scenario[key] !== defaults[key])) && (
+              <p>{explain(scenario, market)}</p>
+            )}
           </section>
         </aside>
         <article>
@@ -273,7 +379,13 @@ function App() {
               change={market.quantityChange}
             />
           </div>
-          <Chart market={market} original={original} guides={guides} />
+          {outcome && <Results outcome={outcome} />}
+          <Chart
+            outcome={outcome}
+            market={market}
+            original={original}
+            guides={guides}
+          />
         </article>
       </main>
     </>

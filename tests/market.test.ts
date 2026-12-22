@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { defaults, solve, baseline } from "../src/market.ts";
+import { applyLimit, defaults, solve, baseline } from "../src/market.ts";
 
 test("matches the original linear market", () => {
   assert.equal(baseline.demand(0), 100);
@@ -43,4 +43,48 @@ test("all control extremes clear inside the fixed plot", () => {
               m.quantity <= 120,
           );
         }
+});
+
+test("binding limits ration trade to the short side", () => {
+  const ceiling = applyLimit(baseline, { kind: "Ceiling", price: 15 });
+  const floor = applyLimit(baseline, { kind: "Floor", price: 25 });
+  assert.deepEqual(
+    [ceiling.status, ceiling.demanded, ceiling.supplied],
+    ["Shortage", 70, 50],
+  );
+  assert.deepEqual(
+    [floor.status, floor.demanded, floor.supplied],
+    ["Surplus", 50, 70],
+  );
+  for (const o of [ceiling, floor]) {
+    assert.equal(o.traded, 50);
+    assert.equal(o.gap, 20);
+  }
+});
+test("slack and exactly equal limits preserve equilibrium", () => {
+  for (const kind of ["Ceiling", "Floor"] as const) {
+    for (const price of [20, kind === "Ceiling" ? 25 : 15]) {
+      const o = applyLimit(baseline, { kind, price });
+      assert.equal(o.binding, false);
+      assert.equal(o.gap, 0);
+      assert.equal(o.price, 20);
+      assert.equal(o.traded, 60);
+    }
+  }
+});
+test("a demand shift can make a ceiling bind", () => {
+  const o = applyLimit(solve({ ...defaults, demandShift: 12 }), {
+    kind: "Ceiling",
+    price: 21,
+  });
+  assert.equal(o.gap, 8);
+  assert.equal(o.traded, 62);
+});
+test("extreme prices never yield negative trade", () => {
+  const m = solve({ ...defaults, demandElasticity: 2, supplyElasticity: 2 });
+  for (const kind of ["Ceiling", "Floor"] as const) {
+    const o = applyLimit(m, { kind, price: kind === "Ceiling" ? 0 : 40 });
+    assert.equal(o.traded, 0);
+    assert.equal(o.gap, 180);
+  }
 });

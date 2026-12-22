@@ -546,3 +546,75 @@ strong {
     font-size: 14px;
   }
 }
+:root {
+  --policy: #6042a6;
+}
+[data-theme="dark"] {
+  --policy: #b9a2f5;
+}
+.modes {
+  display: flex;
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.modes button {
+  flex: 1;
+  justify-content: center;
+  font-weight: 500;
+  font-size: 14px;
+  padding: 6px;
+}
+.modes button + button {
+  border-left: 1px solid var(--line);
+}
+.modes button:hover {
+  background: var(--minor);
+}
+.modes button[aria-pressed="true"] {
+  background: #2f72dc;
+  color: white;
+}
+.modes button:focus-visible {
+  outline-offset: -3px;
+}
+.outcome {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 8px 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.outcome span:first-child,
+.policyLabel {
+  color: var(--policy);
+  font-weight: 600;
+}
+.outcome b,
+.policyLabel {
+  font-family: JetBrains, monospace;
+}
+.policyLabel {
+  left: 4px;
+  background: var(--paper);
+  padding: 1px 4px;
+  font-size: 13px;
+}
+@media (max-width: 1250px) {
+  .outcome b {
+    display: block;
+    text-align: center;
+  }
+}
+@media (max-width: 580px) {
+  .outcome,
+  .policyLabel {
+    font-size: 10px;
+  }
+  article:has(.outcome) {
+    min-height: 340px;
+  }
+}

@@ -53,3 +53,31 @@ export function explain(s: Scenario, m: Market) {
     `Compared with the original market, price ${direction(m.priceChange)} and quantity ${direction(m.quantityChange)}.`,
   ].join(" ");
 }
+
+export type PriceLimit = { kind: "Ceiling" | "Floor"; price: number };
+
+export function applyLimit(m: Market, limit: PriceLimit) {
+  const ceiling = limit.kind === "Ceiling";
+  const binding = ceiling ? limit.price < m.price : limit.price > m.price;
+  const price = binding ? limit.price : m.price;
+  const demanded = binding ? Math.max(0, m.demand(price)) : m.quantity;
+  const supplied = binding ? Math.max(0, m.supply(price)) : m.quantity;
+  const traded = Math.min(demanded, supplied);
+  const gap = Math.abs(demanded - supplied);
+  const status = !binding ? "Nonbinding" : ceiling ? "Shortage" : "Surplus";
+  const explanation = binding
+    ? `The binding ${limit.kind.toLowerCase()} holds price ${ceiling ? "below" : "above"} equilibrium. At $${price.toFixed(2)}, ${ceiling ? "buyers want" : "sellers offer"} ${gap.toFixed(2)} more units than ${ceiling ? "sellers supply" : "buyers demand"}. Only ${traded.toFixed(2)} units trade.`
+    : `The ${limit.kind.toLowerCase()} allows the equilibrium price of $${price.toFixed(2)}. There is no shortage or surplus.`;
+  return {
+    limit,
+    binding,
+    price,
+    demanded,
+    supplied,
+    traded,
+    gap,
+    status,
+    explanation,
+  };
+}
+export type Outcome = ReturnType<typeof applyLimit>;
