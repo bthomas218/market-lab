@@ -8,7 +8,7 @@ const constrain = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n));
 
 // Static geometry keeps grid strokes one CSS pixel wide at any aspect ratio.
-const paper = (
+export const paper = (
   <g shapeRendering="crispEdges">
     {ticks(60).map((i) => (
       <line

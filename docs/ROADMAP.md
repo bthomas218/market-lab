@@ -45,10 +45,10 @@ The roadmap for the Marketlab application outlines the planned features and impr
   - [ ] UN Comtrade API Integration
   - [ ] USDA API API Integration
 - [ ] Implement data caching and validation
-- [ ] Implement elasticity-based curve calibration
-- [ ] Create real-world market presets
+- [x] Implement elasticity-based curve calibration
+- [x] Create real-world market presets (US snapshots, 2021–2023)
 - [ ] Implement custom CSV dataset imports
-- [ ] Add data citations and observation dates
+- [x] Add data citations and observation dates
 - [ ] Include real-world data metadata in JSON exports
 
 ### Acceptance Criteria

@@ -763,3 +763,23 @@ strong {
     padding-inline: 1px;
   }
 }
+
+.topbar nav { display:flex; font-size:15px; letter-spacing:normal; gap:18px; margin-left:12px; }
+.topbar nav button { padding:6px 0; font-weight:500; border-bottom:3px solid transparent; }
+.topbar nav button[aria-pressed=true] { border-color:white; font-weight:700 }
+.real label { display:flex; font-weight:600; }
+.real label:has(select) { flex-direction:column; gap:5px }
+.real select,.real input,.stage button { background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-weight:400; }
+.real input { width:48%;font-family:JetBrains,monospace }
+.real a,.real aside div button { color:var(--blue);text-decoration:underline }
+.real a { display:block }
+.real p { font-size:14px;color:var(--muted) }
+.stage { display:flex; flex-direction:column;position:relative;min-width:0;padding:clamp(14px,2vw,36px) }
+@media(max-width:860px){
+.stage { min-height:470px }
+}
+@media(max-width:720px){
+.topbar { height:94px; padding-bottom:38px; position:relative }
+.topbar nav { position:absolute;bottom:0;left:5px }
+.topbar > div > button { font-size:0 }
+}

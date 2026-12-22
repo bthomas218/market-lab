@@ -1,3 +1,4 @@
+import { RealMarket } from "./RealMarket";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Chart } from "./Chart";
@@ -46,7 +47,7 @@ function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
-function Header({sim,restore}:{sim:Simulation;restore:(s:Simulation)=>void}) {
+function Header({real,setReal,sim,restore}:{real:boolean;setReal:(v:boolean)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
   const dark=sim.display.theme==="dark";
   const guide = useRef<HTMLDialogElement>(null);
 
@@ -67,10 +68,11 @@ function Header({sim,restore}:{sim:Simulation;restore:(s:Simulation)=>void}) {
               />
             ))}
           </div>
-          MarketLab <h1>Supply &amp; demand</h1>
+          MarketLab
+          <nav><button aria-pressed={!real} onClick={()=>setReal(false)}>Simulation</button><button aria-pressed={real} onClick={()=>setReal(true)}>Real-World Market</button></nav>
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
-          <FileDialogs sim={sim} restore={restore}/>
+          {!real && <FileDialogs sim={sim} restore={restore}/>}
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
@@ -78,11 +80,11 @@ function Header({sim,restore}:{sim:Simulation;restore:(s:Simulation)=>void}) {
           >
             <Icon name={dark ? "sun" : "moon"} />
           </button>
-          <span className="h-6 border-l border-(--line)" />
+          {!real && <><span className="h-6 border-l border-(--line)" />
           <button aria-label="Model guide" onClick={() => guide.current?.showModal()}>
             <Icon name="guide" />
             Model guide
-          </button>
+          </button></>}
         </div>
       </div>
       <dialog
@@ -323,6 +325,7 @@ function Results({ outcome: o }: { outcome: Outcome }) {
 }
 
 function App() {
+  const [real,setReal]=useState(false);
   const [scenario, setScenario] = useState(defaults);
   const [original, setOriginal] = useState(true);
   const [guides, setGuides] = useState(true);
@@ -343,8 +346,8 @@ function App() {
   const surplus = calculateSurplus(market, unit ?? outcome);
   return (
     <>
-      <Header restore={restore} sim={{scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}}} />
-      <main>
+      <Header real={real} setReal={setReal} restore={restore} sim={{scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}}} />
+      {real ? <RealMarket/> : <main>
         <aside>
           <div className="panelTitle">
             <h2>
@@ -433,7 +436,7 @@ function App() {
             guides={guides}
           />
         </article>
-      </main>
+      </main>}
     </>
   );
 }

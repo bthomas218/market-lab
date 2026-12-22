@@ -7,8 +7,8 @@ export const defaults = {
 export type Scenario = typeof defaults;
 export const reference = { price: 20, quantity: 60 };
 
-export function solve(s: Scenario) {
-  const { price: p, quantity: q } = reference;
+export function solve(s: Scenario, anchor = reference) {
+  const { price: p, quantity: q } = anchor;
   // Elasticity magnitudes at the unshifted reference point.
   const d = (s.demandElasticity * q) / p;
   const a = (s.supplyElasticity * q) / p;
