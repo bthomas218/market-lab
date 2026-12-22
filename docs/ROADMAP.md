@@ -37,18 +37,15 @@ The roadmap for the Marketlab application outlines the planned features and impr
 
 **Phase 4: Real-World Market Integration**
 
-- [ ] Create economic data API integration layer
-  - [ ] Fred API Integration
-  - [ ] EIA API Integration
-  - [ ] World Bank WITS API Integration
-  - [ ] UN Comtrade API Integration
-  - [ ] USDA API API Integration
-- [ ] Implement data caching and validation
 - [x] Implement elasticity-based curve calibration
 - [x] Create real-world market presets (US snapshots, 2021–2023)
-- [ ] Implement custom CSV dataset imports
 - [x] Add data citations and observation dates
-- [ ] Include real-world data metadata in JSON exports
+- [ ] Connect real-world data to existing simulation engine
+- [ ] Enable economic intervention controls
+- [ ] Display baseline vs. simulated curves
+- [ ] Compare historical and simulated economic metrics
+- [ ] Enable international trade controls
+- [ ] Export data sources and modeling assumptions
 
 ### Acceptance Criteria
 
