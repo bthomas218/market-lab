@@ -59,9 +59,12 @@ The roadmap for the Marketlab application outlines the planned features and impr
 
 **Phase 5: AI Integration**
 
-- [ ] User-submitted scenarios
-- [ ] AI-driven scenario interpretation and analysis
-- [ ] Interactive graph with AI explanation
+- [ ] Integrate an LLM API
+- [ ] Implement AI analyst sidebar
+- [ ] Provide AI with current simulation context
+- [ ] Implement structured simulation commands
+- [ ] Validate AI-generated parameters
+- [ ] Implement natural-language simulation controls
 
 **Phase 6: Deployment and Maintenance**
 
