@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { observations } from "../src/observations.ts";
-import { startWorld, simulateWorld } from "../src/world.ts";
+import { observations } from "../src/features/market/lib/observations.ts";
+import { startWorld, simulateWorld } from "../src/features/market/lib/world.ts";
 
 for (const row of observations) test(row.market + " " + row.year, () => {
   const state = startWorld(row);

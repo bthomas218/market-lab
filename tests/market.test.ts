@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyTrade, applyUnitPolicy, applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/market.ts";
+import { applyTrade, applyUnitPolicy, applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/features/market/lib/market.ts";
 
 test("matches the original linear market", () => {
   assert.equal(baseline.demand(0), 100);

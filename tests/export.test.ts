@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { unzipSync, strFromU8 } from "fflate";
-import { defaults, baseline, statistics, solve } from "../src/market.ts";
+import { defaults, baseline, statistics, solve } from "../src/features/market/lib/market.ts";
 import {
   parseSimulation,
   initialView,
   type Simulation,
-} from "../src/simulation.ts";
-import { all, archive, snapshot } from "../src/export.ts";
+} from "../src/features/market/lib/simulation.ts";
+import { all, archive, snapshot } from "../src/features/market/lib/export.ts";
 
 const sim: Simulation = {
   scenario: defaults,

@@ -1,8 +1,8 @@
-import type { TradeOutcome } from "./market";
+import type { TradeOutcome } from "../../market/lib/market";
 import { useState } from "react";
-import { baseline, type Market, type Outcome, type UnitOutcome } from "./market";
+import { baseline, type Market, type Outcome, type UnitOutcome } from "../../market/lib/market";
 
-import {levels,type initialView} from "./simulation";
+import {levels,type initialView} from "../../market/lib/simulation";
 const ticks = (count: number) => Array.from({ length: count + 1 }, (_, i) => i);
 const fmt = (value: number) => Number(value.toFixed(2));
 const constrain = (n: number, min: number, max: number) =>

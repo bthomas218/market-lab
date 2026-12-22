@@ -1,10 +1,10 @@
 import { MarketControls } from "./MarketControls";
 import { useState } from "react";
-import { Chart, paper } from "./Chart";
+import { Chart, paper } from "../../charting/components/Chart";
 import { MarketLoader } from "./RealMarket";
-import { initialView } from "./simulation";
-import { startWorld, simulateWorld } from "./world";
-import type { MarketObservation } from "./observations";
+import { initialView } from "../lib/simulation";
+import { startWorld, simulateWorld } from "../lib/world";
+import type { MarketObservation } from "../lib/observations";
 
 const format = (v: number) => v.toLocaleString("en-US", {maximumFractionDigits: 3});
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { paper } from "./Chart";
-import { solve, defaults } from "./market";
+import { paper } from "../../charting/components/Chart";
+import { solve, defaults } from "../lib/market";
 import {
   lookup,
   markets,
@@ -8,7 +8,7 @@ import {
   validEstimates,
   type Commodity,
   type MarketObservation,
-} from "./observations";
+} from "../lib/observations";
 
 export function MarketLoader({loaded, load, live = false}: {
   loaded?: MarketObservation;

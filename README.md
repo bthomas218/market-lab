@@ -95,3 +95,10 @@ Turn the quota off to compare outcomes without losing the slider setting.
 ### Real World Market
 
 Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit. File import and export remain available only in Hypothetical Market.
+
+### Source layout
+
+- `src/main.tsx` mounts the app and loads global styles.
+- `src/components/` contains shared UI.
+- `src/features/charting/` groups SVG components and graph export utilities.
+- `src/features/market/` groups market screens and controls in `components/` and the solver, observations, simulation state and data exports in `lib/`.

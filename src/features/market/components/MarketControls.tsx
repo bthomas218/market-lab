@@ -1,6 +1,6 @@
-import { Icon } from "./Icon";
-import type { Scenario, PriceLimit, UnitPolicy, tradeDefaults } from "./market";
-import type { MarketObservation } from "./observations";
+import { Icon } from "../../../components/Icon";
+import type { Scenario, PriceLimit, UnitPolicy, tradeDefaults } from "../lib/market";
+import type { MarketObservation } from "../lib/observations";
 
 function controlId(name: string, row?: MarketObservation) {
   return row ? "world-" + name : name;

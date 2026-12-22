@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lookup, markets, years, validEstimates } from "../src/observations.ts";
-import { solve, defaults } from "../src/market.ts";
+import { lookup, markets, years, validEstimates } from "../src/features/market/lib/observations.ts";
+import { solve, defaults } from "../src/features/market/lib/market.ts";
 
 test("All 15 snapshots reproduce their observed point and elasticities", () => {
   assert.equal(markets.length * years.length, 15);

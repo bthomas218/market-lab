@@ -5,7 +5,7 @@ This document outlines instructions for working on the project for AI agents.
 ## Technology Stack
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS and native SVG
-- **Economic model:** Client-side TypeScript in `src/market.ts`
+- **Economic model:** Client-side TypeScript in `src/features/market/lib/market.ts`
 - **Version Control:** Git
 
 ## Guidelines
@@ -22,3 +22,15 @@ Run the following commands to verify the project before calling anything done su
 
 - `npm run build` to ensure the project compiles successfully.d
 - `npm test` to run the test suite and verify that all tests pass.
+
+## Directory Structure
+
+- `src/` - Contains the source code for the application.
+  - `components/` - Shared React components used throughout the application.
+  - `features/` - Feature-specific components and logic.
+    - `charting/` - Components and logic related to charting and data visualization.
+      - `components/` - Charting-specific React components
+      - `utils/` - Utility functions for charting and data visualization.
+    - `market/`
+      - `components/` - Market-specific React components
+      - `lib/` - Market-specific utility functions and logic.
