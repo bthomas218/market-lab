@@ -60,13 +60,13 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - The application should handle edge cases gracefully and provide meaningful error messages.
 - Real-world economic data integration should be accurate and reliable.
 
-**Phase 4: AI Integration**
+**Phase 5: AI Integration**
 
 - [ ] User-submitted scenarios
 - [ ] AI-driven scenario interpretation and analysis
 - [ ] Interactive graph with AI explanation
 
-**Phase 5: Deployment and Maintenance**
+**Phase 6: Deployment and Maintenance**
 
 - [ ] Upload code to github
 - [ ] Deploy the application to a public hosting platform
