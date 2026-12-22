@@ -1,0 +1,315 @@
+import { useEffect, useRef, useState } from "react";
+import { all, archive, categories, snapshot, type Category } from "./export";
+import { parseSimulation, type Simulation } from "./simulation";
+import { solve } from "./market";
+import { renderGraph } from "./exportGraph";
+
+function download(blob: Blob, name: string) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "marketlab-" + name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+export function FileDialogs({
+  sim,
+  restore,
+}: {
+  sim: Simulation;
+  restore: (value: Simulation) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [mode, setMode] = useState("");
+  const [format, setFormat] = useState("CSV");
+  const [selected, setSelected] = useState(all);
+  const [scale, setScale] = useState(2);
+  const [preview, setPreview] = useState("");
+  const [pending, setPending] = useState<Simulation>();
+  const [error, setError] = useState("");
+  const request = useRef(0);
+  const importing = mode === "Import";
+  const png = format === "PNG";
+  const csv = format === "CSV";
+  const files = [
+    selected.includes("curves") ? "marketlab-graph.csv" : "",
+    selected.some((k) => k !== "curves") ? "marketlab-metrics.csv" : "",
+  ].filter(Boolean);
+  useEffect(() => {
+    setError("");
+    if (mode !== "Export" || !png) return;
+    let active = true,
+      url = "";
+    setPreview("");
+    renderGraph(scale)
+      .then((blob) => {
+        if (active) {
+          url = URL.createObjectURL(blob);
+          setPreview(url);
+        }
+      })
+      .catch(() => {
+        if (active)
+          setError(
+            "PNG rendering failed. Try a lower resolution or another browser.",
+          );
+      });
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [mode, png, scale]);
+
+  async function read(file?: File) {
+    if (!file) return;
+    const id = ++request.current;
+    setPending(undefined);
+    setError("");
+    try {
+      if (!file.name.toLowerCase().endsWith(".json") || file.size > 5_000_000)
+        throw Error("Choose a JSON simulation under 5 MB.");
+      const value = parseSimulation(await file.text());
+      if (id === request.current) setPending(value);
+    } catch (e) {
+      if (id === request.current) setError((e as Error).message);
+    }
+  }
+  function submit() {
+    try {
+      if (importing) {
+        if (!pending) return;
+        restore(pending);
+      } else if (png) {
+        const link = document.createElement("a");
+        link.href = preview;
+        link.download = "marketlab-graph.png";
+        link.click();
+      } else {
+        const data = snapshot(sim, selected);
+        if (csv)
+          download(
+            new Blob([new Uint8Array(archive(data))], {
+              type: "application/zip",
+            }),
+            "data.zip",
+          );
+        else
+          download(
+            new Blob([JSON.stringify(data, null, 2)], {
+              type: "application/json",
+            }),
+            "simulation.json",
+          );
+      }
+      dialog.current?.close();
+    } catch {
+      setError("Unable to prepare this file. Please try again.");
+    }
+  }
+  const market = pending && solve(pending.scenario);
+  return (
+    <>
+      {["Import", "Export"].map((action) => (
+        <button
+          key={action}
+          aria-label={action}
+          title={action}
+          onClick={() => {
+            setMode(action);
+            dialog.current?.showModal();
+          }}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M3 15v6h18v-6" />
+            <path
+              d={
+                action === "Import"
+                  ? "M12 16V3m-6 6 6-6 6 6"
+                  : "M12 3v13m-6-6 6 6 6-6"
+              }
+            />
+          </svg>
+          {action}
+        </button>
+      ))}
+      <dialog
+        ref={dialog}
+        className="fileDialog"
+        aria-labelledby="fileTitle"
+        onClose={() => {
+          request.current++;
+          setMode("");
+          setPending(undefined);
+          setPreview("");
+        }}
+      >
+        <h2 id="fileTitle">{mode} simulation</h2>
+        {importing ? (
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              read(e.dataTransfer.files[0]);
+            }}
+          >
+            <label className="drop">
+              Drop a MarketLab JSON file here or choose a file
+              <input
+                type="file"
+                accept=".json"
+                onChange={(e) => {
+                  read(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {pending && market && (
+              <p>
+                Replace the current graph with {pending.display.theme} mode and{" "}
+                {pending.policy?.kind ?? "no intervention"}{" "}
+                {pending.policy &&
+                  "$" +
+                    ("price" in pending.policy
+                      ? pending.policy.price
+                      : pending.policy.amount)}
+                ?
+                <br />
+                Demand and supply shifts {pending.scenario.demandShift},{" "}
+                {pending.scenario.supplyShift}
+                <br />
+                Elasticities {pending.scenario.demandElasticity.toFixed(
+                  2,
+                )}, {pending.scenario.supplyElasticity.toFixed(2)}
+                <br />
+                Equilibrium ${market.price.toFixed(2)} at{" "}
+                {market.quantity.toFixed(2)} units
+              </p>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="modes">
+              {["CSV", "PNG", "JSON"].map((f) => (
+                <button
+                  key={f}
+                  aria-pressed={format === f}
+                  onClick={() => setFormat(f)}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+            {png ? (
+              <>
+                <p>Current graph with visible overlays and zoom.</p>
+                <label>
+                  Resolution{" "}
+                  <select
+                    value={scale}
+                    onChange={(e) => setScale(+e.target.value)}
+                  >
+                    <option value="1">Standard · 1×</option>
+                    <option value="2">High · 2×</option>
+                    <option value="4">Ultra · 4×</option>
+                  </select>
+                </label>
+                {preview && (
+                  <figure>
+                    <img
+                      src={preview}
+                      alt="Graph preview"
+                      onLoad={(e) => {
+                        const img = e.currentTarget;
+                        img.nextElementSibling!.textContent =
+                          img.naturalWidth + " × " + img.naturalHeight + " px";
+                      }}
+                    />
+                    <figcaption />
+                  </figure>
+                )}
+              </>
+            ) : (
+              <>
+                <p>
+                  {csv
+                    ? "Numerical data for Excel, Google Sheets and Python."
+                    : "JSON always includes the settings needed to restore this graph. Choose optional data below."}
+                </p>
+                <div className="exportActions">
+                  <span aria-live="polite">
+                    {selected.length} of {all.length} selected
+                  </span>
+                  <button
+                    disabled={selected.length === all.length}
+                    onClick={() => setSelected(all)}
+                  >
+                    Select all
+                  </button>
+                  <button
+                    disabled={!selected.length}
+                    onClick={() => setSelected([])}
+                  >
+                    Clear all
+                  </button>
+                </div>
+                <fieldset className="exportChoices">
+                  <legend className="sr-only">Include in export</legend>
+                  {all.map((key: Category) => (
+                    <label key={key}>
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(key)}
+                        onChange={(e) =>
+                          setSelected(
+                            e.target.checked
+                              ? [...selected, key]
+                              : selected.filter((k) => k !== key),
+                          )
+                        }
+                      />
+                      {categories[key]}
+                    </label>
+                  ))}
+                </fieldset>
+                <div aria-live="polite">
+                  {csv && !files.length ? (
+                    <p>Select at least one category to download a ZIP.</p>
+                  ) : (
+                    <>
+                      <b>{csv ? "Files in ZIP" : "Simulation file"}</b>
+                      {(csv ? files : ["marketlab-simulation.json"]).map(
+                        (file) => (
+                          <p key={file}>{file}</p>
+                        ),
+                      )}
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <footer className="flex justify-end gap-3">
+          <button onClick={() => dialog.current?.close()}>Cancel</button>
+          <button
+            disabled={
+              importing ? !pending : png ? !preview : csv && !files.length
+            }
+            onClick={submit}
+          >
+            {importing ? "Import" : "Download " + (csv ? "ZIP" : format)}
+          </button>
+        </footer>
+      </dialog>
+    </>
+  );
+}

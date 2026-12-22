@@ -50,3 +50,26 @@ P* + aw/(a+d), seller price P* − dw/(a+d), and volume Q* − adw/(a+d).
 Government revenue or expenditure equals |w| times volume. Each surplus
 formula uses its own side's price. The graph keeps both original economic
 curves and clips the government rectangle and surplus polygons to the view.
+
+## Simulation files
+
+React owns scenario, policy and display state including the chart viewport.
+MarketLab JSON v1 contains application, schemaVersion, exportedAt, scenario
+(shifts and exact elasticity settings), policy (null, price limit or unit policy),
+display (theme, originalCurves, equilibriumGuides and view with level, left
+and bottom) and results. Results can include curves, equilibrium, welfare,
+intervention, elasticity and parameters. Import validates slider ticks, policy
+and display values, reconstructs only known settings and ignores saved results.
+
+CSV and JSON share a snapshot calculated on request. Graph samples include
+whole quantities over at least 0–120 plus exact equilibrium and selected policy
+endpoints. fflate packages selected CSV files in the browser. PNG rendering
+copies the live plot with resolved styles into an SVG foreignObject and draws
+it on a scaled canvas, preserving HTML labels alongside the SVG geometry.
+
+Private surplus adds consumer and producer gains. Total surplus adds tax
+receipts and deducts subsidy spending. Deadweight loss compares total surplus
+with the same shifted market at unrestricted equilibrium. Point elasticities
+multiply signed demand and supply slopes by the respective buyer or seller
+price divided by quantity demanded or supplied. Zero denominators produce
+JSON null or an empty CSV field. Slider elasticities remain positive magnitudes.

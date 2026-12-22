@@ -125,3 +125,49 @@ export function calculateSurplus(m: Market, outcome: Outcome | UnitOutcome | nul
     producer: (q / 2) * (2 * seller - m.supplyPrice(0) - m.supplyPrice(q)),
   };
 }
+
+export function statistics(m: Market, policy: PriceLimit | UnitPolicy | null) {
+  const limit = policy && "price" in policy ? applyLimit(m, policy) : null;
+  const unit = policy && "amount" in policy ? applyUnitPolicy(m, policy) : null;
+  const traded = unit?.traded ?? limit?.traded ?? m.quantity;
+  const demanded = limit?.demanded ?? traded;
+  const supplied = limit?.supplied ?? traded;
+  const buyerPrice = unit?.buyerPrice ?? limit?.price ?? m.price;
+  const sellerPrice = unit?.sellerPrice ?? buyerPrice;
+  const revenue = unit?.policy.kind === "Tax" ? unit.governmentTotal : 0;
+  const expenditure =
+    unit?.policy.kind === "Subsidy" ? unit.governmentTotal : 0;
+  const governmentBalance = revenue - expenditure;
+  const { consumer, producer } = calculateSurplus(m, unit ?? limit);
+  const privateSurplus = consumer + producer;
+  const totalSurplus = privateSurplus + governmentBalance;
+  const free = calculateSurplus(m);
+  const loss = free.consumer + free.producer - totalSurplus;
+  return {
+    welfare: {
+      consumer,
+      producer,
+      privateSurplus,
+      totalSurplus,
+      deadweightLoss: Math.abs(loss) < 1e-9 ? 0 : loss,
+    },
+    intervention: {
+      kind: policy?.kind ?? "Off",
+      ...policy,
+      buyerPrice,
+      sellerPrice,
+      traded,
+      demanded,
+      supplied,
+      shortage: Math.max(0, demanded - supplied),
+      excessSupply: Math.max(0, supplied - demanded),
+      revenue,
+      expenditure,
+      governmentBalance,
+    },
+    elasticity: {
+      demandPoint: demanded ? (-m.demandSlope * buyerPrice) / demanded : null,
+      supplyPoint: supplied ? (m.supplySlope * sellerPrice) / supplied : null,
+    },
+  };
+}

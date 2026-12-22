@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { baseline, type Market, type Outcome, type UnitOutcome } from "./market";
 
-const levels = [2, 1.5, 1, 0.75, 0.5, 0.25];
+import {levels,type initialView} from "./simulation";
 const ticks = (count: number) => Array.from({ length: count + 1 }, (_, i) => i);
 const fmt = (value: number) => Number(value.toFixed(2));
 const constrain = (n: number, min: number, max: number) =>
@@ -32,19 +32,22 @@ const paper = (
 );
 
 export function Chart({
+  view,setView,
   unit,
   outcome,
   market,
   original,
   guides,
 }: {
+  view:typeof initialView;
+  setView:(v:typeof initialView)=>void;
   unit: UnitOutcome | null;
   outcome: Outcome | null;
   market: Market;
   original: boolean;
   guides: boolean;
 }) {
-  const [view, setView] = useState({ level: 2, left: 0, bottom: 0 });
+
   const [hover, setHover] = useState<{ q: number; p: number } | null>(null);
   const { left, bottom, level } = view;
   const width = 120 * levels[level],
@@ -97,7 +100,7 @@ export function Chart({
             <text
               x={pos + "%"}
               y={top + "%"}
-              dy={top < 10 ? 24 : -12}
+              dy={top < 25 ? 24 : -12}
               textAnchor="middle"
               fill={color}
             >
@@ -240,7 +243,7 @@ export function Chart({
             </g>
           )}
           {hover && (
-            <g stroke="var(--muted)" strokeDasharray="3 4">
+            <g data-hover="" stroke="var(--muted)" strokeDasharray="3 4">
               <line x1={x(hover.q) + "%"} x2={x(hover.q) + "%"} y2="100%" />
               <line x2="100%" y1={y(hover.p) + "%"} y2={y(hover.p) + "%"} />
             </g>

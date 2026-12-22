@@ -16,7 +16,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement elasticity controls for supply and demand
 - [x] Implement taxes and subsidies controls
 - [x] Implement consumer and producer surplus calculations
-- [ ] Add export functionality for graph data
+- [x] Add CSV, PNG and JSON exports and JSON simulation import
 
 ### Acceptance Criteria
 

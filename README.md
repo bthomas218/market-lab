@@ -57,3 +57,13 @@ a price falls outside the current view.
 
 With the default curves, a $4 tax reduces trade to 56 units and raises $224.
 A $4 subsidy increases trade to 64 units and costs $256.
+
+## Export and import
+
+Choose **Export** in the header. All six data categories start selected.
+
+- **CSV** downloads a ZIP. Supply and demand data produces `marketlab-graph.csv` with price coordinates by quantity. Other categories produce `marketlab-metrics.csv` with one metric per row. Select government interventions with curves to include policy endpoints. Import the CSVs into a spreadsheet or use Python to analyze them.
+- **PNG** saves the current graph, theme, zoom and overlays at 1×, 2× (default) or 4×. Check the preview for dimensions. Hover guides and controls are excluded.
+- **JSON** saves a reusable simulation. Clearing categories removes optional data. The scenario, intervention, theme, view and graph switches always remain.
+
+Choose **Import**, drop or select a MarketLab JSON file, review the settings and confirm to replace the current graph. Results are recalculated locally. Cancel leaves the graph unchanged. Files stay in your browser until you download them.

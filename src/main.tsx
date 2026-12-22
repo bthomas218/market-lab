@@ -14,6 +14,8 @@ import {
   explain,
   type Scenario,
 } from "./market";
+import {initialView,type Simulation} from "./simulation";
+import {FileDialogs} from "./FileDialogs";
 import "./style.css";
 
 const paths = {
@@ -44,10 +46,12 @@ function Icon({ name }: { name: keyof typeof paths }) {
   );
 }
 
-function Header() {
+function Header({sim,restore}:{sim:Simulation;restore:(s:Simulation)=>void}) {
+  const dark=sim.display.theme==="dark";
   const guide = useRef<HTMLDialogElement>(null);
-  const [dark, setDark] = useState(localStorage.theme === "dark");
+
   useEffect(() => {
+    localStorage.theme=dark?"dark":"light";
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   }, [dark]);
   return (
@@ -66,18 +70,16 @@ function Header() {
           MarketLab <h1>Supply &amp; demand</h1>
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
+          <FileDialogs sim={sim} restore={restore}/>
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
-            onClick={() => {
-              localStorage.theme = dark ? "light" : "dark";
-              setDark(!dark);
-            }}
+            onClick={()=>restore({...sim,display:{...sim.display,theme:dark?"light":"dark"}})}
           >
             <Icon name={dark ? "sun" : "moon"} />
           </button>
           <span className="h-6 border-l border-(--line)" />
-          <button onClick={() => guide.current?.showModal()}>
+          <button aria-label="Model guide" onClick={() => guide.current?.showModal()}>
             <Icon name="guide" />
             Model guide
           </button>
@@ -119,7 +121,7 @@ function Header() {
           beyond the axes. We assume the highest-value buyers and lowest-cost
           sellers trade first.
         </p>
-        <button onClick={() => guide.current?.close()}>Close</button>
+        <button aria-label="Model guide" onClick={() => guide.current?.close()}>Close</button>
       </dialog>
     </header>
   );
@@ -324,6 +326,16 @@ function App() {
   const [scenario, setScenario] = useState(defaults);
   const [original, setOriginal] = useState(true);
   const [guides, setGuides] = useState(true);
+  const [view,setView]=useState(initialView);
+  const [theme,setTheme]=useState<"light"|"dark">(localStorage.theme==="dark"?"dark":"light");
+  function restore({scenario,policy,display}:Simulation){
+    setScenario(scenario);
+    setLimit(policy);
+    setView(display.view);
+    setTheme(display.theme);
+    setOriginal(display.originalCurves);
+    setGuides(display.equilibriumGuides);
+  }
   const market = solve(scenario);
   const [limit, setLimit] = useState<PriceLimit | UnitPolicy | null>(null);
   const unit = limit && "amount" in limit ? applyUnitPolicy(market, limit) : null;
@@ -331,7 +343,7 @@ function App() {
   const surplus = calculateSurplus(market, unit ?? outcome);
   return (
     <>
-      <Header />
+      <Header restore={restore} sim={{scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}}} />
       <main>
         <aside>
           <div className="panelTitle">
@@ -413,7 +425,7 @@ function App() {
             <span>Consumer surplus <b>${surplus.consumer.toFixed(2)}</b></span>
             <span>Producer surplus <b>${surplus.producer.toFixed(2)}</b></span>
           </div>
-          <Chart
+          <Chart view={view} setView={setView}
             unit={unit?.policy.amount ? unit : null}
             outcome={outcome}
             market={market}

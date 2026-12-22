@@ -1,0 +1,145 @@
+import { zipSync, strToU8 } from "fflate";
+import { baseline, solve, statistics, reference } from "./market.ts";
+import { levels, type Simulation } from "./simulation.ts";
+
+export const categories = {
+  curves: "Supply and demand data",
+  equilibrium: "Equilibrium statistics",
+  welfare: "Consumer and producer surplus",
+  intervention: "Government interventions",
+  elasticity: "Elasticity calculations",
+  parameters: "Simulation parameters and assumptions",
+};
+export type Category = keyof typeof categories;
+export const all = Object.keys(categories) as Category[];
+
+export function snapshot(sim: Simulation, selected: Category[]) {
+  const { scenario, policy, display } = sim;
+  const m = solve(scenario);
+  const { intervention: i, welfare, elasticity } = statistics(m, policy);
+  const { price, quantity, priceChange, quantityChange } = m;
+  const { left, level } = display.view;
+  const points = new Set<number>();
+  const includePolicy = selected.includes("intervention") && policy;
+  if (selected.includes("curves")) {
+    const end = Math.ceil(
+      Math.max(
+        120,
+        left + 120 * levels[level],
+        includePolicy ? i.demanded : 0,
+        includePolicy ? i.supplied : 0,
+      ),
+    );
+    for (let q = 0; q <= end; q++) points.add(q);
+    points.add(quantity);
+    if (includePolicy)
+      [i.demanded, i.supplied, i.traded].forEach((q) => points.add(q));
+  }
+  const curves = [...points]
+    .sort((a, b) => a - b)
+    .map((q) => ({
+      quantity: q,
+      demandPrice: m.demandPrice(q),
+      supplyPrice: m.supplyPrice(q),
+      ...(display.originalCurves
+        ? {
+            originalDemandPrice: baseline.demandPrice(q),
+            originalSupplyPrice: baseline.supplyPrice(q),
+          }
+        : {}),
+      ...(includePolicy && "price" in includePolicy
+        ? {
+            limitPrice: includePolicy.price,
+            demandedEndpoint: q === i.demanded ? i.buyerPrice : null,
+            suppliedEndpoint: q === i.supplied ? i.sellerPrice : null,
+          }
+        : {}),
+      ...(includePolicy && "amount" in includePolicy
+        ? {
+            buyerPrice: q === i.traded ? i.buyerPrice : null,
+            sellerPrice: q === i.traded ? i.sellerPrice : null,
+          }
+        : {}),
+    }));
+  const groups = {
+    equilibrium: { price, quantity, priceChange, quantityChange },
+    welfare,
+    intervention: i,
+    elasticity: {
+      demandSetting: scenario.demandElasticity,
+      supplySetting: scenario.supplyElasticity,
+      ...elasticity,
+    },
+    parameters: {
+      ...scenario,
+      referencePrice: reference.price,
+      referenceQuantity: reference.quantity,
+      demandSlope: -m.demandSlope,
+      supplySlope: m.supplySlope,
+      currency: "USD",
+      assumptions:
+        "Linear curves, efficient rationing, no government purchases, negative marginal costs retained",
+    },
+  };
+  const metrics = Object.fromEntries(
+    Object.entries(groups).filter(([key]) =>
+      selected.includes(key as Category),
+    ),
+  );
+  return {
+    application: "MarketLab",
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    ...sim,
+    results: { ...metrics, ...(curves.length ? { curves } : {}) },
+  };
+}
+
+function csv(rows: unknown[][]) {
+  return strToU8(
+    rows
+      .map((row) =>
+        row
+          .map((value) =>
+            typeof value === "string"
+              ? '"' + value.replaceAll('"', '""') + '"'
+              : (value ?? ""),
+          )
+          .join(","),
+      )
+      .join("\r\n") + "\r\n",
+  );
+}
+function unit(key: string) {
+  if (["priceChange", "quantityChange"].includes(key)) return "%";
+  if (
+    /Shift|[Qq]uantity|traded|demanded|supplied|shortage|excessSupply/.test(key)
+  )
+    return "Units";
+  if (/Slope/.test(key)) return "Units/USD";
+  if (/Setting|Point|Elasticity/.test(key)) return "Ratio";
+  return ["kind", "currency", "assumptions"].includes(key) ? "" : "USD";
+}
+export function archive(data: ReturnType<typeof snapshot>) {
+  const { curves, ...metrics } = data.results;
+  const files: Record<string, Uint8Array> = {};
+  if (curves)
+    files["marketlab-graph.csv"] = csv([
+      Object.keys(curves[0]),
+      ...curves.map((row) => Object.values(row)),
+    ]);
+  const rows = Object.entries(metrics).flatMap(([group, values]) =>
+    Object.entries(values as Record<string, unknown>).map(([key, value]) => [
+      categories[group as Category],
+      key,
+      value,
+      unit(key),
+    ]),
+  );
+  if (rows.length)
+    files["marketlab-metrics.csv"] = csv([
+      ["Category", "Metric", "Value", "Unit"],
+      ...rows,
+    ]);
+  return zipSync(files);
+}

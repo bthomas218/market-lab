@@ -27,3 +27,10 @@
 - **Flat & Crisp:** Avoid heavy drop shadows, glassmorphism, or dark-mode neon gradients. Rely on `1px solid #D1D5DB` hairline borders and subtle background shifts (`#F3F4F6`) for hierarchy.
 - **Floating Toolbars:** Only use light, tight shadows (`0 2px 6px rgba(0,0,0,0.08)`) for floating zoom controls, tooltips, or dropdown popovers.
 - **Snappy Micro-Interactions:** Keep transitions fast (`150ms ease-out`) so sliders, toggles, and hover states feel immediate and responsive.
+
+### Simulation dialogs
+
+Use header icons with accessible names at compact widths. Center native dialogs
+on a dim backdrop. Use segmented format buttons, labeled checkboxes, a graph
+preview with pixel dimensions for PNG, and a blue primary download or import
+action. Keep cancellation visible and show validation errors inside the dialog.
