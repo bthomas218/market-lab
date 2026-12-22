@@ -211,8 +211,13 @@ export function Chart({
           )}
           {trade && <g fontSize="12" fontWeight="600">
             <circle cx={cx+"%"} cy={cy+"%"} r="5" fill="var(--blue)" opacity=".45"/>
-            {trade.tariffRevenue > 0 &&
+            {trade.quotaRent > 0 &&
               <rect x={x(trade.production)+"%"} y={y(trade.domesticPrice)+"%"}
+                width={x(trade.imports)-x(0)+"%"}
+                height={y(trade.worldPrice+trade.tariff)-y(trade.domesticPrice)+"%"}
+                fill="#009c99" opacity=".48"/>}
+            {trade.tariffRevenue > 0 &&
+              <rect x={x(trade.production)+"%"} y={y(trade.worldPrice+trade.tariff)+"%"}
                 width={x(trade.imports)-x(0)+"%"} height={y(0)-y(trade.tariff)+"%"} fill="#fa7e19" opacity=".32"/>}
             {trade.welfare.deadweightLoss > 0 &&
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="var(--policy)" opacity=".32">

@@ -31,7 +31,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement world price modeling
 - [x] Implement imports and exports
 - [x] Implement tariffs
-- [ ] Implement import quotas
+- [x] Implement import quotas
 - [x] Calculate government tariff revenue
 - [x] Calculate trade-related deadweight loss
 

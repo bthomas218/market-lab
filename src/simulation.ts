@@ -57,7 +57,9 @@ export function parseSimulation(text: string): Simulation {
   }
   const t = data.trade;
   if (t !== undefined && (typeof t?.open !== "boolean" ||
-    !tick(t.worldPrice, 0, 40, 4) || !tick(t.tariff, 0, 10, 4)))
+    !tick(t.worldPrice, 0, 40, 4) || !tick(t.tariff, 0, 10, 4) ||
+    (("quota" in t || "quotaEnabled" in t) &&
+      (typeof t.quotaEnabled !== "boolean" || !tick(t.quota, 0, 260)))))
     throw Error("Invalid international trade settings.");
   const v = d?.view;
   if (
@@ -73,7 +75,8 @@ export function parseSimulation(text: string): Simulation {
   const { theme, originalCurves, equilibriumGuides } = d;
   const { level, left, bottom } = v;
   return {
-    ...(t && { trade: { open: t.open, worldPrice: t.worldPrice, tariff: t.tariff } }),
+    ...(t && { trade: { open: t.open, worldPrice: t.worldPrice, tariff: t.tariff,
+      ...(t.quota !== undefined && { quota: t.quota, quotaEnabled: t.quotaEnabled }) } }),
     scenario: { demandShift, supplyShift, demandElasticity, supplyElasticity },
     policy,
     display: {

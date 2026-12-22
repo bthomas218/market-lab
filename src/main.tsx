@@ -92,8 +92,11 @@ function Header({real,setReal,sim,restore}:{real:boolean;setReal:(v:boolean)=>vo
         className="m-auto max-w-md p-6 rounded-xl backdrop:bg-black/40 space-y-4"
       >
         <h2>Model guide</h2>
-        <p>Open economies import at world price plus the per-unit tariff or export at world price.
-        Between these prices the domestic market clears without trade. Taxes and subsidies
+        <p>Without a quota, imports cost the world price plus the per-unit tariff. Exports sell at world price.
+        Between these prices the domestic market clears without trade.
+        A binding quota caps imports and can raise domestic price above the tariff-inclusive
+        cost. The teal area shows quota rent earned by domestic license holders.
+        Taxes and subsidies
         apply to domestic consumption. Price limits can block trade and leave shortages or unsold goods.
         Deadweight loss compares welfare with unrestricted free trade.</p>
         <p>
@@ -337,7 +340,7 @@ function App() {
   const [theme,setTheme]=useState<"light"|"dark">(localStorage.theme==="dark"?"dark":"light");
   const [trade, setTrade] = useState(tradeDefaults);
   function restore({trade,scenario,policy,display}:Simulation){
-    setTrade(trade ?? tradeDefaults);
+    setTrade({...tradeDefaults, ...trade});
     setScenario(scenario);
     setLimit(policy);
     setView(display.view);
@@ -399,6 +402,24 @@ function App() {
                     value={trade[key]} onChange={e => setTrade({...trade,[key]:e.target.valueAsNumber})}/>
                 </div>
               </div>)}
+            <div className="expression">
+              <span className="gutter">8</span>
+              <div className="editor">
+                <Toggle label="Import quota" checked={trade.quotaEnabled}
+                  set={quotaEnabled => setTrade({...trade, quotaEnabled})} />
+                {trade.quotaEnabled && <>
+                  <div className="flex items-center gap-2">
+                    <label htmlFor="quota">Quota limit</label>
+                    <output htmlFor="quota">{trade.quota} units</output>
+                  </div>
+                  <input id="quota" type="range" min={0} max={260} step={1}
+                    value={trade.quota} onChange={e => setTrade({...trade, quota:e.target.valueAsNumber})}/>
+                  <div className="limits" aria-live="polite">
+                    <span>0</span><b>{t.quotaBinding ? "Binding" : "Non-binding"}</b><span>260</span>
+                  </div>
+                </>}
+              </div>
+            </div>
           </>}
           <div className="options">
             <Toggle
@@ -420,7 +441,11 @@ function App() {
             {outcome && <p>{outcome.explanation}</p>}
             {unit && <p>{explainPolicy(market, unit)}</p>}
             {t && <p>Domestic buyers consume {t.consumption.toFixed(2)} units and producers sell {t.production.toFixed(2)}.
-              {" "}{t.imports ? "Imports cover the gap at world price plus the tariff."
+              {" "}{t.quotaBinding
+                ? t.shortage ? "The ceiling prevents the price from rising enough to clear the market under the quota."
+                  : !t.quota ? "The zero quota blocks imports. Domestic supply meets demand."
+                  : "The quota limits imports and raises the domestic price. Domestic license holders earn the difference above import cost."
+                : t.imports ? "Imports cover the gap at world price plus the tariff."
                 : t.exports ? "Exports sell at world price. Import tariffs have no effect."
                 : t.shortage || t.excessSupply ? "The price limit prevents trade from clearing the market."
                 : "The domestic market clears without trade at the current world price and tariff."}</p>}
@@ -439,6 +464,7 @@ function App() {
               <span>Trade status<b className="pill" style={{color:t.imports ? "var(--blue)" : t.exports ? "var(--green)" : "var(--muted)"}}>{t.status}</b></span>
             </div>
             <div className="outcome tradeStats">
+              {t.quotaEnabled && <span>Quota rent <b>${t.quotaRent.toFixed(2)}</b></span>}
               <span>Tariff revenue <b>${t.tariffRevenue.toFixed(2)}</b></span>
               <span>Deadweight loss <b>${t.welfare.deadweightLoss.toFixed(2)}</b></span>
               {limit && "amount" in limit && <>

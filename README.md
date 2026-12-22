@@ -84,3 +84,10 @@ The graph shows world and domestic prices, with orange shading for tariff
 revenue and purple shading for welfare loss. Domestic taxes and subsidies
 apply to consumption. Switch back to Closed Economy to suspend trade or
 use Reset to restore all default market inputs.
+
+Enable **Import quota** under International trade to cap imports at 0–260
+units. The slider starts at 10. A zero quota blocks imports and leaves exports
+unrestricted. With the default curves, a $15 world price, a $2 tariff and an
+8-unit quota, the domestic price rises to $18. Domestic license holders earn
+$8 in quota rent (teal) and the government collects $16 in tariffs (orange).
+Turn the quota off to compare outcomes without losing the slider setting.

@@ -85,19 +85,26 @@ The optional second argument to solve supplies the observed anchor. Zero shifts 
 The simulation calls applyTrade on the shifted market when trade.open is true.
 The country takes world price as given. Clamp the domestic clearing seller
 price (including any consumption policy) to the interval from world price
-to world price plus tariff. Apply a floor or ceiling to that local price.
-Imports can fill excess demand only at the upper endpoint and exports can
+to world price plus tariff. If imports exceed an enabled quota, raise the
+seller price until domestic demand less nonnegative supply equals the quota.
+Then apply any domestic price limit. A ceiling at or above import cost can
+leave unmet demand when imports are capped. Below that cost imports stop.
+Exports can
 absorb excess supply only at the lower endpoint. Otherwise ration local
 trades efficiently and report unmet demand or unsold supply separately.
 
 Consumption taxes raise the buyer price and subsidies lower it. Compute
 consumer and producer surplus at actual consumption and production respectively.
-National welfare adds tariff receipts and net consumption policy receipts.
+National welfare adds tariff receipts, net consumption policy receipts and
+domestic license holders’ quota rent. Rent equals actual imports times the
+domestic seller price premium over world price plus tariff.
 Deadweight loss uses unrestricted free trade at the same world price as its
 benchmark. The graph shades losses between each curve and the world price
 over the difference between actual and free-trade quantities.
 
 JSON v1 accepts optional trade settings (open boolean, worldPrice $0–40,
-tariff $0–10, both in $0.25 steps). Missing settings restore closed mode
+tariff $0–10, both in $0.25 steps). Optional quotaEnabled and quota fields travel together
+as a boolean and an integer from 0 to 260. Older files default to a disabled
+10-unit quota. Missing trade settings restore closed mode
 with $15 world price and zero tariff. Exported equilibrium remains the closed
 reference. Government interventions include trade flows and prices in open mode.

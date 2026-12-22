@@ -78,7 +78,7 @@ export function snapshot(sim: Simulation, selected: Category[]) {
     },
     parameters: {
       ...scenario,
-      ...(trade && { economy: "Open", worldPrice: trade.worldPrice, tariff: trade.tariff }),
+      ...(trade && { economy: "Open", worldPrice: trade.worldPrice, tariff: trade.tariff, quota: trade.quota, quotaEnabled: trade.quotaEnabled }),
       referencePrice: reference.price,
       referenceQuantity: reference.quantity,
       demandSlope: -m.demandSlope,
@@ -118,6 +118,8 @@ function csv(rows: unknown[][]) {
   );
 }
 function unit(key: string) {
+  if (key === "quota") return "Units";
+  if (key === "quotaBinding" || key === "quotaEnabled") return "";
   if (["priceChange", "quantityChange"].includes(key)) return "%";
   if (
     /Shift|[Qq]uantity|imports|exports|consumption|production|traded|demanded|supplied|shortage|excessSupply/.test(key)

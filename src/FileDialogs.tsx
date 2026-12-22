@@ -174,7 +174,7 @@ export function FileDialogs({
             {pending && market && (
               <p>
                 Replace the current graph with {pending.trade?.open
-                  ? `an open economy (world price $${pending.trade.worldPrice}, tariff $${pending.trade.tariff}),`
+                  ? `an open economy (world price $${pending.trade.worldPrice}, tariff $${pending.trade.tariff}${pending.trade.quotaEnabled ? `, quota ${pending.trade.quota} units` : ""}),`
                   : "a closed economy,"} {pending.display.theme} mode and{" "}
                 {pending.policy?.kind ?? "no intervention"}{" "}
                 {pending.policy &&

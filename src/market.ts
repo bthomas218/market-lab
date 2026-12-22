@@ -172,15 +172,25 @@ export function statistics(m: Market, policy: PriceLimit | UnitPolicy | null) {
   };
 }
 
-export const tradeDefaults = { open: false, worldPrice: 15, tariff: 0 };
-export type TradeSettings = typeof tradeDefaults;
+export const tradeDefaults = {
+  open: false, worldPrice: 15, tariff: 0, quotaEnabled: false, quota: 10,
+};
+export type TradeSettings = Pick<typeof tradeDefaults, "open" | "worldPrice" | "tariff">
+  & Partial<Pick<typeof tradeDefaults, "quotaEnabled" | "quota">>;
 
-export function applyTrade(m: Market, { worldPrice, tariff }: TradeSettings,
+export function applyTrade(m: Market, { worldPrice, tariff, quotaEnabled = false, quota = tradeDefaults.quota }: TradeSettings,
   policy: PriceLimit | UnitPolicy | null = null) {
   const unit = policy && "amount" in policy ? applyUnitPolicy(m, policy) : null;
   const wedge = unit ? (unit.policy.kind === "Tax" ? 1 : -1) * unit.policy.amount : 0;
   const clearing = unit?.sellerPrice ?? m.price;
-  const unrestricted = Math.max(worldPrice, Math.min(clearing, worldPrice + tariff));
+  const landed = worldPrice + tariff;
+  const cap = quotaEnabled ? quota : Infinity;
+  const potential = m.demand(landed + wedge) - Math.max(0, m.supply(landed));
+  const constrained = potential > cap + 1e-9;
+  // Solve D(P + wedge) - max(0, S(P)) = cap on both linear segments.
+  const unrestricted = constrained
+    ? Math.min(clearing - cap / (m.demandSlope + m.supplySlope), m.demandPrice(cap) - wedge)
+    : Math.max(worldPrice, Math.min(clearing, landed));
   const domesticPrice = policy && "price" in policy
     ? (policy.kind === "Floor" ? Math.max : Math.min)(policy.price, unrestricted)
     : unrestricted;
@@ -188,9 +198,11 @@ export function applyTrade(m: Market, { worldPrice, tariff }: TradeSettings,
   const demanded = Math.max(0, m.demand(buyerPrice));
   const supplied = Math.max(0, m.supply(domesticPrice));
   const gap = Math.abs(demanded - supplied) < 1e-9 ? 0 : demanded - supplied;
-  const imports = domesticPrice === worldPrice + tariff ? Math.max(0, gap) : 0;
+  const quotaBinding = constrained && domesticPrice >= landed && domesticPrice <= unrestricted;
+  const imports = quotaBinding ? cap : domesticPrice === landed ? Math.max(0, gap) : 0;
+  const quotaRent = imports * Math.max(0, domesticPrice - landed);
   const exports = domesticPrice === worldPrice ? Math.max(0, -gap) : 0;
-  const shortage = Math.max(0, gap - imports);
+  const shortage = gap - imports > 1e-9 ? gap - imports : 0;
   const excessSupply = Math.max(0, -gap - exports);
   const consumption = demanded - shortage;
   const production = supplied - excessSupply;
@@ -200,13 +212,14 @@ export function applyTrade(m: Market, { worldPrice, tariff }: TradeSettings,
   // Integrate each curve to its own realized quantity, including rationing.
   const consumer = consumption * ((m.demandPrice(0) + m.demandPrice(consumption)) / 2 - buyerPrice);
   const producer = production * (domesticPrice - (m.supplyPrice(0) + m.supplyPrice(production)) / 2);
-  const privateSurplus = consumer + producer;
+  const privateSurplus = consumer + producer + quotaRent;
   const totalSurplus = privateSurplus + governmentBalance;
   const free = Math.max(0, m.demand(worldPrice)) ** 2 / (2 * m.demandSlope)
     + Math.max(0, m.supply(worldPrice)) ** 2 / (2 * m.supplySlope);
   const deadweightLoss = free - totalSurplus < 1e-9 ? 0 : free - totalSurplus;
   return {
     domesticPrice, worldPrice, tariff, buyerPrice, sellerPrice: domesticPrice,
+    quotaEnabled, quota, quotaBinding, quotaRent,
     imports, exports, status, demanded, supplied, shortage, excessSupply,
     consumption, production, tariffRevenue, governmentBalance,
     welfare: { consumer, producer, privateSurplus, totalSurplus, deadweightLoss },

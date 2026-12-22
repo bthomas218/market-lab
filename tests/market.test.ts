@@ -204,3 +204,45 @@ test("shifted and extreme curves conserve quantities", () => {
       assert.equal(t.status,worldPrice<m.price?"Importer":worldPrice>m.price?"Exporter":"No trade");
     }
 });
+
+test("quotas restrict imports and distribute rents to domestic license holders", () => {
+  for (const [tariff, quota, price, imports, revenue, rent, loss] of [
+    [0,30,15,20,0,0,0], [0,20,15,20,0,0,0],
+    [0,10,17.5,10,0,25,12.5], [2,8,18,8,16,8,18], [0,0,20,0,0,0,50],
+  ]) {
+    const t = applyTrade(baseline, {open:true,worldPrice:15,tariff,quotaEnabled:true,quota});
+    assert.deepEqual([t.domesticPrice,t.imports,t.governmentBalance,t.quotaRent,t.welfare.deadweightLoss],
+      [price,imports,revenue,rent,loss]);
+    assert.equal(t.quotaBinding, price > 15 + tariff);
+    assert.equal(t.shortage,0);
+  }
+});
+
+test("quota interactions with controls, consumption policies and exports", () => {
+  const settings = {open:true, worldPrice:15, tariff:2, quotaEnabled:true, quota:8};
+  const cap = applyTrade(baseline, settings, {kind:"Ceiling",price:17.5});
+  assert.deepEqual([cap.imports,cap.shortage,cap.quotaRent],[8,2,4]);
+  const blocked = applyTrade(baseline, settings, {kind:"Ceiling",price:16});
+  assert.deepEqual([blocked.imports,blocked.shortage,blocked.quotaBinding],[0,16,false]);
+  const floor = applyTrade(baseline, settings, {kind:"Floor",price:24});
+  assert.deepEqual([floor.imports,floor.excessSupply],[0,16]);
+  const tax = applyTrade(baseline, settings, {kind:"Tax",amount:2});
+  assert.deepEqual([tax.imports,tax.quotaRent,tax.quotaBinding],[8,0,false]);
+  const subsidy = applyTrade(baseline,settings,{kind:"Subsidy",amount:2});
+  assert.deepEqual([subsidy.imports,subsidy.domesticPrice,subsidy.buyerPrice],[8,19,17]);
+  const exporter = applyTrade(baseline,{...settings,worldPrice:25,quota:0});
+  assert.deepEqual([exporter.exports,exporter.quotaBinding,exporter.quotaRent],[20,false,0]);
+  const disabled = applyTrade(baseline,{...settings,quotaEnabled:false});
+  assert.deepEqual([disabled.imports,disabled.domesticPrice],[12,17]);
+});
+
+test("quota clearing respects zero supply and extreme slopes", () => {
+  const m = solve({...defaults,supplyShift:-20,supplyElasticity:2,demandElasticity:2});
+  for (const quota of [0,1,20,150,260]) {
+    const t = applyTrade(m,{open:true,worldPrice:0,tariff:0,quotaEnabled:true,quota});
+    assert.ok(t.imports <= quota);
+    assert.ok(Math.abs(t.production + t.imports - t.consumption) < 1e-8);
+    assert.equal(t.shortage,0);
+    if (quota === 150) assert.equal(t.production,0);
+  }
+});

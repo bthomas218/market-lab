@@ -111,3 +111,15 @@ test("trade settings round trip and CSV reports actual trade", () => {
   for (const tariff of [-1,0.1,11])
     assert.throws(()=>parseSimulation(JSON.stringify({...data,trade:{...open.trade,tariff}})));
 });
+
+test("quota settings and outcomes survive simulation and CSV export", () => {
+  const trade = {open:true,worldPrice:15,tariff:2,quotaEnabled:true,quota:8};
+  const data = snapshot({...sim,trade},all);
+  assert.deepEqual(parseSimulation(JSON.stringify(data)).trade,trade);
+  const csv = strFromU8(unzipSync(archive(data))["marketlab-metrics.csv"]);
+  assert.match(csv,/"quotaRent",8,"USD"/);
+  assert.match(csv,/"quota",8,"Units"/);
+  assert.match(csv,/"quotaBinding",true,""/);
+  for (const patch of [{quota:-1},{quota:261},{quota:1.5},{quotaEnabled:1}])
+    assert.throws(()=>parseSimulation(JSON.stringify({...data,trade:{...trade,...patch}})));
+});
