@@ -27,12 +27,13 @@ The roadmap for the Marketlab application outlines the planned features and impr
 
 **Phase 3: International Trade**
 
-- [ ] Implement world price modeling
-- [ ] Implement imports and exports
-- [ ] Implement tariffs
+- [x] Closed and Open economy modes
+- [x] Implement world price modeling
+- [x] Implement imports and exports
+- [x] Implement tariffs
 - [ ] Implement import quotas
-- [ ] Calculate government tariff revenue
-- [ ] Calculate trade-related deadweight loss
+- [x] Calculate government tariff revenue
+- [x] Calculate trade-related deadweight loss
 
 **Phase 4: Real-World Market Integration**
 

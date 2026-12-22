@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from "fflate";
-import { baseline, solve, statistics, reference } from "./market.ts";
+import { applyTrade, baseline, solve, statistics, reference } from "./market.ts";
 import { levels, type Simulation } from "./simulation.ts";
 
 export const categories = {
@@ -16,7 +16,10 @@ export const all = Object.keys(categories) as Category[];
 export function snapshot(sim: Simulation, selected: Category[]) {
   const { scenario, policy, display } = sim;
   const m = solve(scenario);
-  const { intervention: i, welfare, elasticity } = statistics(m, policy);
+  const closed = statistics(m, policy);
+  const trade = sim.trade?.open ? applyTrade(m, sim.trade, policy) : null;
+  const { welfare, elasticity, ...flows } = trade ?? closed;
+  const i = trade ?? closed.intervention;
   const { price, quantity, priceChange, quantityChange } = m;
   const { left, level } = display.view;
   const points = new Set<number>();
@@ -26,19 +29,22 @@ export function snapshot(sim: Simulation, selected: Category[]) {
       Math.max(
         120,
         left + 120 * levels[level],
-        includePolicy ? i.demanded : 0,
-        includePolicy ? i.supplied : 0,
+        includePolicy || trade ? i.demanded : 0,
+        includePolicy || trade ? i.supplied : 0,
       ),
     );
     for (let q = 0; q <= end; q++) points.add(q);
     points.add(quantity);
-    if (includePolicy)
-      [i.demanded, i.supplied, i.traded].forEach((q) => points.add(q));
+    if (trade)
+      [trade.demanded, trade.supplied, trade.production, trade.consumption].forEach(q => points.add(q));
+    else if (includePolicy)
+      [i.demanded, i.supplied, closed.intervention.traded].forEach((q) => points.add(q));
   }
   const curves = [...points]
     .sort((a, b) => a - b)
     .map((q) => ({
       quantity: q,
+      ...(trade && { worldPrice: trade.worldPrice, domesticPrice: trade.domesticPrice, buyerPrice: trade.buyerPrice }),
       demandPrice: m.demandPrice(q),
       supplyPrice: m.supplyPrice(q),
       ...(display.originalCurves
@@ -47,24 +53,24 @@ export function snapshot(sim: Simulation, selected: Category[]) {
             originalSupplyPrice: baseline.supplyPrice(q),
           }
         : {}),
-      ...(includePolicy && "price" in includePolicy
+      ...(!trade && includePolicy && "price" in includePolicy
         ? {
             limitPrice: includePolicy.price,
             demandedEndpoint: q === i.demanded ? i.buyerPrice : null,
             suppliedEndpoint: q === i.supplied ? i.sellerPrice : null,
           }
         : {}),
-      ...(includePolicy && "amount" in includePolicy
+      ...(!trade && includePolicy && "amount" in includePolicy
         ? {
-            buyerPrice: q === i.traded ? i.buyerPrice : null,
-            sellerPrice: q === i.traded ? i.sellerPrice : null,
+            buyerPrice: q === closed.intervention.traded ? i.buyerPrice : null,
+            sellerPrice: q === closed.intervention.traded ? i.sellerPrice : null,
           }
         : {}),
     }));
   const groups = {
     equilibrium: { price, quantity, priceChange, quantityChange },
     welfare,
-    intervention: i,
+    intervention: trade ? { ...flows, kind: policy?.kind ?? "Off", ...policy } : i,
     elasticity: {
       demandSetting: scenario.demandElasticity,
       supplySetting: scenario.supplyElasticity,
@@ -72,6 +78,7 @@ export function snapshot(sim: Simulation, selected: Category[]) {
     },
     parameters: {
       ...scenario,
+      ...(trade && { economy: "Open", worldPrice: trade.worldPrice, tariff: trade.tariff }),
       referencePrice: reference.price,
       referenceQuantity: reference.quantity,
       demandSlope: -m.demandSlope,
@@ -113,12 +120,12 @@ function csv(rows: unknown[][]) {
 function unit(key: string) {
   if (["priceChange", "quantityChange"].includes(key)) return "%";
   if (
-    /Shift|[Qq]uantity|traded|demanded|supplied|shortage|excessSupply/.test(key)
+    /Shift|[Qq]uantity|imports|exports|consumption|production|traded|demanded|supplied|shortage|excessSupply/.test(key)
   )
     return "Units";
   if (/Slope/.test(key)) return "Units/USD";
   if (/Setting|Point|Elasticity/.test(key)) return "Ratio";
-  return ["kind", "currency", "assumptions"].includes(key) ? "" : "USD";
+  return ["status", "economy", "kind", "currency", "assumptions"].includes(key) ? "" : "USD";
 }
 export function archive(data: ReturnType<typeof snapshot>) {
   const { curves, ...metrics } = data.results;

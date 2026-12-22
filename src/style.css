@@ -783,3 +783,14 @@ strong {
 .topbar nav { position:absolute;bottom:0;left:5px }
 .topbar > div > button { font-size:0 }
 }
+
+.economy { margin: 0 16px 12px }
+.tradeTitle { padding: 14px 20px 4px }
+.tradeResults span { display:grid; justify-items:center; gap:3px; font-size:clamp(11px,1.2vw,14px) }
+.tradeResults strong { font:600 16px JetBrains,monospace }
+.tradeResults .pill { background:var(--panel); border:1px solid currentColor; font-size:12px }
+.tradeStats { flex-wrap:wrap; gap:4px 12px; padding:8px; font-size:12px }
+@media(max-width:420px) {
+  .tradeResults { padding:0; justify-content:space-around }
+  .tradeResults strong { font-size:14px }
+}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyUnitPolicy, applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/market.ts";
+import { applyTrade, applyUnitPolicy, applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/market.ts";
 
 test("matches the original linear market", () => {
   assert.equal(baseline.demand(0), 100);
@@ -166,4 +166,41 @@ test("policy prices clear both curves across slider extremes", () => {
             if (demandElasticity < supplyElasticity)
               assert.ok(Math.abs(o.buyerPrice - m.price) > 5);
           }
+});
+
+test("trade direction, tariff revenue and losses", () => {
+  for (const [worldPrice, tariff, price, imports, exports, revenue, loss] of [
+    [15,0,15,20,0,0,0], [15,2,17,12,0,24,8],
+    [15,5,20,0,0,0,50], [15,10,20,0,0,0,50],
+    [20,0,20,0,0,0,0], [25,4,25,0,20,0,0],
+  ]) {
+    const t = applyTrade(baseline, {open:true, worldPrice, tariff});
+    assert.deepEqual([t.domesticPrice,t.imports,t.exports,t.tariffRevenue,t.welfare.deadweightLoss],
+      [price,imports,exports,revenue,loss]);
+    assert.equal(t.status, imports ? "Importer" : exports ? "Exporter" : "No trade");
+  }
+});
+
+test("domestic consumption policies and rationing in open markets", () => {
+  const settings = {open:true, worldPrice:15, tariff:2};
+  const tax = applyTrade(baseline, settings, {kind:"Tax",amount:2});
+  assert.deepEqual([tax.buyerPrice,tax.imports,tax.governmentBalance],[19,8,140]);
+  const subsidy = applyTrade(baseline, settings, {kind:"Subsidy",amount:2});
+  assert.deepEqual([subsidy.consumption,subsidy.imports,subsidy.governmentBalance],[70,16,-108]);
+  const cap = applyTrade(baseline, settings, {kind:"Ceiling",price:16});
+  assert.deepEqual([cap.shortage,cap.imports,cap.consumption],[16,0,52]);
+  const floor = applyTrade(baseline, {...settings,worldPrice:25}, {kind:"Floor",price:26});
+  assert.deepEqual([floor.excessSupply,floor.exports,floor.production],[24,0,48]);
+});
+
+test("shifted and extreme curves conserve quantities", () => {
+  for (const demandShift of [-20,20]) for (const supplyShift of [-20,20])
+    for (const worldPrice of [0,15,40]) {
+      const m = solve({...defaults,demandShift,supplyShift,demandElasticity:2,supplyElasticity:2});
+      const t = applyTrade(m,{open:true,worldPrice,tariff:0});
+      assert.equal(t.consumption+t.exports,t.production+t.imports);
+      assert.equal(t.welfare.deadweightLoss,0);
+      assert.ok(t.consumption>=0 && t.production>=0);
+      assert.equal(t.status,worldPrice<m.price?"Importer":worldPrice>m.price?"Exporter":"No trade");
+    }
 });

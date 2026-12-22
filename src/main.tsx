@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Chart } from "./Chart";
 import {
-  applyLimit,
+  applyLimit, applyTrade, tradeDefaults,
   applyUnitPolicy,
   explainPolicy,
   type UnitPolicy,
@@ -92,6 +92,10 @@ function Header({real,setReal,sim,restore}:{real:boolean;setReal:(v:boolean)=>vo
         className="m-auto max-w-md p-6 rounded-xl backdrop:bg-black/40 space-y-4"
       >
         <h2>Model guide</h2>
+        <p>Open economies import at world price plus the per-unit tariff or export at world price.
+        Between these prices the domestic market clears without trade. Taxes and subsidies
+        apply to domestic consumption. Price limits can block trade and leave shortages or unsold goods.
+        Deadweight loss compares welfare with unrestricted free trade.</p>
         <p>
           The original market clears at $20 and 60 units. Dashed red and green
           lines mark the original curves when they differ from the solid lines.
@@ -331,7 +335,9 @@ function App() {
   const [guides, setGuides] = useState(true);
   const [view,setView]=useState(initialView);
   const [theme,setTheme]=useState<"light"|"dark">(localStorage.theme==="dark"?"dark":"light");
-  function restore({scenario,policy,display}:Simulation){
+  const [trade, setTrade] = useState(tradeDefaults);
+  function restore({trade,scenario,policy,display}:Simulation){
+    setTrade(trade ?? tradeDefaults);
     setScenario(scenario);
     setLimit(policy);
     setView(display.view);
@@ -341,12 +347,13 @@ function App() {
   }
   const market = solve(scenario);
   const [limit, setLimit] = useState<PriceLimit | UnitPolicy | null>(null);
-  const unit = limit && "amount" in limit ? applyUnitPolicy(market, limit) : null;
-  const outcome = limit && "price" in limit ? applyLimit(market, limit) : null;
-  const surplus = calculateSurplus(market, unit ?? outcome);
+  const t = trade.open ? applyTrade(market, trade, limit) : null;
+  const unit = !t && limit && "amount" in limit ? applyUnitPolicy(market, limit) : null;
+  const outcome = !t && limit && "price" in limit ? applyLimit(market, limit) : null;
+  const surplus = t?.welfare ?? calculateSurplus(market, unit ?? outcome);
   return (
     <>
-      <Header real={real} setReal={setReal} restore={restore} sim={{scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}}} />
+      <Header real={real} setReal={setReal} restore={restore} sim={{trade,scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}}} />
       {real ? <RealMarket/> : <main>
         <aside>
           <div className="panelTitle">
@@ -356,6 +363,7 @@ function App() {
             </h2>
             <button
               onClick={() => {
+                setTrade(tradeDefaults);
                 setScenario(defaults);
                 setLimit(null);
               }}
@@ -363,6 +371,10 @@ function App() {
               <Icon name="reset" />
               Reset
             </button>
+          </div>
+          <div className="modes economy" role="group" aria-label="Market type">
+            {[false,true].map(open => <button key={String(open)} aria-pressed={trade.open === open}
+              onClick={() => setTrade({...trade, open})}>{open ? "Open" : "Closed"} Economy</button>)}
           </div>
           {controls.map(([name], index) => (
             <Slider
@@ -373,6 +385,21 @@ function App() {
             />
           ))}
           <PriceControls limit={limit} set={setLimit} />
+          {t && <>
+            <h2 className="tradeTitle">International trade</h2>
+            {(["worldPrice","tariff"] as const).map((key,index) =>
+              <div className="expression" key={key}>
+                <span className="gutter">{6+index}</span>
+                <div className="editor">
+                  <div className="flex items-center gap-2">
+                    <label htmlFor={key}>{index ? "Import tariff per unit" : "World price"}</label>
+                    <output htmlFor={key}>${trade[key].toFixed(2)}</output>
+                  </div>
+                  <input type="range" id={key} min={0} max={index ? 10 : 40} step={0.25}
+                    value={trade[key]} onChange={e => setTrade({...trade,[key]:e.target.valueAsNumber})}/>
+                </div>
+              </div>)}
+          </>}
           <div className="options">
             <Toggle
               label="Original curves"
@@ -392,14 +419,37 @@ function App() {
             </h2>
             {outcome && <p>{outcome.explanation}</p>}
             {unit && <p>{explainPolicy(market, unit)}</p>}
-            {!unit && (!outcome ||
+            {t && <p>Domestic buyers consume {t.consumption.toFixed(2)} units and producers sell {t.production.toFixed(2)}.
+              {" "}{t.imports ? "Imports cover the gap at world price plus the tariff."
+                : t.exports ? "Exports sell at world price. Import tariffs have no effect."
+                : t.shortage || t.excessSupply ? "The price limit prevents trade from clearing the market."
+                : "The domestic market clears without trade at the current world price and tariff."}</p>}
+            {!t && !unit && (!outcome ||
               controls.some(([key]) => scenario[key] !== defaults[key])) && (
               <p>{explain(scenario, market)}</p>
             )}
           </section>
         </aside>
         <article>
-          <div className="results" aria-live="polite">
+          {t ? <>
+            <div className="results tradeResults" aria-live="polite">
+              <span>Domestic price<strong>${t.domesticPrice.toFixed(2)}</strong></span>
+              <span>Imports<strong>{t.imports.toFixed(2)}</strong></span>
+              <span>Exports<strong>{t.exports.toFixed(2)}</strong></span>
+              <span>Trade status<b className="pill" style={{color:t.imports ? "var(--blue)" : t.exports ? "var(--green)" : "var(--muted)"}}>{t.status}</b></span>
+            </div>
+            <div className="outcome tradeStats">
+              <span>Tariff revenue <b>${t.tariffRevenue.toFixed(2)}</b></span>
+              <span>Deadweight loss <b>${t.welfare.deadweightLoss.toFixed(2)}</b></span>
+              {limit && "amount" in limit && <>
+                <span>Buyers pay <b>${t.buyerPrice.toFixed(2)}</b></span>
+                <span>Sellers receive <b>${t.sellerPrice.toFixed(2)}</b></span>
+                <span>{limit.kind} total <b>${(limit.amount*t.consumption).toFixed(2)}</b></span>
+              </>}
+              {!!t.shortage && <span>Shortage <b>{t.shortage.toFixed(2)}</b></span>}
+              {!!t.excessSupply && <span>Unsold <b>{t.excessSupply.toFixed(2)}</b></span>}
+            </div>
+          </> : <div className="results" aria-live="polite">
             <h2>
               <i />
               {unit ? "Before policy" : "Equilibrium"}
@@ -414,7 +464,7 @@ function App() {
               value={market.quantity.toFixed(2)}
               change={market.quantityChange}
             />
-          </div>
+          </div>}
           {unit && (
             <div className="outcome fiscal" aria-live="polite">
               <span>Buyers pay <b>${unit.buyerPrice.toFixed(2)}</b></span>
@@ -428,7 +478,7 @@ function App() {
             <span>Consumer surplus <b>${surplus.consumer.toFixed(2)}</b></span>
             <span>Producer surplus <b>${surplus.producer.toFixed(2)}</b></span>
           </div>
-          <Chart view={view} setView={setView}
+          <Chart trade={t} view={view} setView={setView}
             unit={unit?.policy.amount ? unit : null}
             outcome={outcome}
             market={market}

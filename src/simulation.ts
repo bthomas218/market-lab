@@ -1,8 +1,9 @@
-import { type Scenario, type PriceLimit, type UnitPolicy } from "./market.ts";
+import { type TradeSettings, type Scenario, type PriceLimit, type UnitPolicy } from "./market.ts";
 
 export const levels = [2, 1.5, 1, 0.75, 0.5, 0.25];
 export const initialView = { level: 2, left: 0, bottom: 0 };
 export type Simulation = {
+  trade?: TradeSettings;
   scenario: Scenario;
   policy: PriceLimit | UnitPolicy | null;
   display: {
@@ -54,6 +55,10 @@ export function parseSimulation(text: string): Simulation {
       policy = { kind: p.kind, amount: p.amount };
     else throw Error("Invalid government intervention or amount.");
   }
+  const t = data.trade;
+  if (t !== undefined && (typeof t?.open !== "boolean" ||
+    !tick(t.worldPrice, 0, 40, 4) || !tick(t.tariff, 0, 10, 4)))
+    throw Error("Invalid international trade settings.");
   const v = d?.view;
   if (
     !tick(v?.level, 0, levels.length - 1) ||
@@ -68,6 +73,7 @@ export function parseSimulation(text: string): Simulation {
   const { theme, originalCurves, equilibriumGuides } = d;
   const { level, left, bottom } = v;
   return {
+    ...(t && { trade: { open: t.open, worldPrice: t.worldPrice, tariff: t.tariff } }),
     scenario: { demandShift, supplyShift, demandElasticity, supplyElasticity },
     policy,
     display: {

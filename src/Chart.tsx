@@ -1,3 +1,4 @@
+import type { TradeOutcome } from "./market";
 import { useState } from "react";
 import { baseline, type Market, type Outcome, type UnitOutcome } from "./market";
 
@@ -32,13 +33,14 @@ export const paper = (
 );
 
 export function Chart({
-  view,setView,
+  view,setView, trade,
   unit,
   outcome,
   market,
   original,
   guides,
 }: {
+  trade: TradeOutcome | null;
   view:typeof initialView;
   setView:(v:typeof initialView)=>void;
   unit: UnitOutcome | null;
@@ -116,12 +118,12 @@ export function Chart({
   const tx = x(traded);
   const by = y(unit?.buyerPrice ?? paid);
   const sy = y(unit?.sellerPrice ?? paid);
-  function area(priceAt: (quantity: number) => number, price: number) {
+  function area(priceAt: (quantity: number) => number, price: number, quantity = traded) {
     return [
       [0, price],
       [0, priceAt(0)],
-      [traded, priceAt(traded)],
-      [traded, price],
+      [quantity, priceAt(quantity)],
+      [quantity, price],
     ].map(([q, p]) => `${x(q)},${y(p)}`).join(" ");
   }
   const limitY = outcome ? y(outcome.limit.price) : 0;
@@ -163,14 +165,14 @@ export function Chart({
           width="100%"
           height="100%"
           role="img"
-          aria-label={unit ? `${unit.policy.kind}: ${fmt(traded)} units, buyers pay $${fmt(unit.buyerPrice)}, sellers receive $${fmt(unit.sellerPrice)}` : `Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
+          aria-label={trade ? trade.status + ", domestic price $" + fmt(trade.domesticPrice) : unit ? `${unit.policy.kind}: ${fmt(traded)} units, buyers pay $${fmt(unit.buyerPrice)}, sellers receive $${fmt(unit.sellerPrice)}` : `Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
         >
           {paper}
           {traded > 0 && (
             <svg viewBox="0 0 100 100" preserveAspectRatio="none"
               overflow="hidden" pointerEvents="none" fillOpacity={0.17}>
-              <polygon points={area(market.demandPrice, unit?.buyerPrice ?? paid)} fill="var(--red)" />
-              <polygon points={area(market.supplyPrice, unit?.sellerPrice ?? paid)} fill="var(--green)" />
+              <polygon points={area(market.demandPrice, trade?.buyerPrice ?? unit?.buyerPrice ?? paid, trade?.consumption)} fill="var(--red)" />
+              <polygon points={area(market.supplyPrice, trade?.domesticPrice ?? unit?.sellerPrice ?? paid, trade?.production)} fill="var(--green)" />
             </svg>
           )}
           {unit && (
@@ -201,12 +203,46 @@ export function Chart({
               <circle cx={tx + "%"} cy={sy + "%"} r="5" fill="var(--green)" />
             </g>
           )}
-          {!unit && guides && visible && (
+          {!trade && !unit && guides && visible && (
             <g stroke="var(--blue)" strokeWidth="2" strokeDasharray="7 5">
               <line x2={cx + "%"} y1={cy + "%"} y2={cy + "%"} />
               <line x1={cx + "%"} x2={cx + "%"} y1={cy + "%"} y2="100%" />
             </g>
           )}
+          {trade && <g fontSize="12" fontWeight="600">
+            <circle cx={cx+"%"} cy={cy+"%"} r="5" fill="var(--blue)" opacity=".45"/>
+            {trade.tariffRevenue > 0 &&
+              <rect x={x(trade.production)+"%"} y={y(trade.domesticPrice)+"%"}
+                width={x(trade.imports)-x(0)+"%"} height={y(0)-y(trade.tariff)+"%"} fill="#fa7e19" opacity=".32"/>}
+            {trade.welfare.deadweightLoss > 0 &&
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="var(--policy)" opacity=".32">
+                  {[0,1].map((i) => {
+                    const q = i ? trade.consumption : trade.production;
+                    const free = i ? market.demand(trade.worldPrice) : market.supply(trade.worldPrice);
+                    const edge = Math.max(0,free);
+                    const inverse = i ? market.demandPrice : market.supplyPrice;
+                    return <polygon key={i} points={[[q,inverse(q)],[q,trade.worldPrice],
+                      [edge,trade.worldPrice],[edge,inverse(edge)]]
+                      .map(([a,b]) => x(a)+","+y(b)).join(" ")}/>;
+                  })}
+                </svg>}
+            {([[trade.worldPrice,"World","var(--policy)"],[trade.domesticPrice,"Domestic","var(--blue)"]] as const).map(([price,label,color],i) =>
+              i && price === trade.worldPrice ? null :
+              <g key={label} fill={color}>
+                <line x2="100%" y1={y(price)+"%"} y2={y(price)+"%"} stroke={color} strokeWidth="2" strokeDasharray={i ? undefined : "7 4"}/>
+                <text x={i ? "99%" : "1%"} textAnchor={i ? "end" : "start"} y={y(price)+"%"} dy={y(price)<8 ? 16 : -6}>
+                  {trade.worldPrice === trade.domesticPrice ? "World = domestic" : label} ${fmt(price)}
+                </text>
+              </g>)}
+            {[trade.production, trade.consumption].map((q,i) =>
+              <g key={i} fill={i ? "var(--red)" : "var(--green)"}>
+                {guides && <line x1={x(q)+"%"} x2={x(q)+"%"} y1={y(i ? trade.buyerPrice : trade.domesticPrice)+"%"} y2="100%" stroke="var(--muted)" strokeDasharray="4 4"/>}
+                <circle cx={x(q)+"%"} cy={y(i ? trade.buyerPrice : trade.domesticPrice)+"%"} r="5"/>
+              </g>)}
+            {!!(trade.imports || trade.exports) && (
+              <line x1={x(trade.production)+"%"} x2={x(trade.consumption)+"%"} y1={y(trade.domesticPrice)+"%"} y2={y(trade.domesticPrice)+"%"} stroke="var(--blue)" strokeWidth="5"/>
+            )}
+          </g>}
           {outcome && (
             <g stroke="var(--policy)" strokeWidth="2">
               <line
@@ -264,7 +300,7 @@ export function Chart({
             {limitY < 0 ? "↑" : limitY > 100 ? "↓" : ""}
           </span>
         )}
-        {!unit && visible && (
+        {!trade && !unit && visible && (
           <div className="point" style={{ left: cx + "%", top: cy + "%" }}>
             <div
               className="bubble"

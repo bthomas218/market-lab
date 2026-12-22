@@ -173,7 +173,9 @@ export function FileDialogs({
             </label>
             {pending && market && (
               <p>
-                Replace the current graph with {pending.display.theme} mode and{" "}
+                Replace the current graph with {pending.trade?.open
+                  ? `an open economy (world price $${pending.trade.worldPrice}, tariff $${pending.trade.tariff}),`
+                  : "a closed economy,"} {pending.display.theme} mode and{" "}
                 {pending.policy?.kind ?? "no intervention"}{" "}
                 {pending.policy &&
                   "$" +

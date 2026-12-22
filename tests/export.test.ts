@@ -99,3 +99,15 @@ test("invalid simulations rejected", () => {
   ])
     assert.throws(() => parseSimulation(JSON.stringify({ ...data, ...patch })));
 });
+
+test("trade settings round trip and CSV reports actual trade", () => {
+  const open = {...sim, trade:{open:true,worldPrice:15,tariff:2}};
+  const data = snapshot(open,all);
+  assert.deepEqual(parseSimulation(JSON.stringify(data)),open);
+  const csv = strFromU8(unzipSync(archive(data))["marketlab-metrics.csv"]);
+  assert.match(csv,/"imports",12,"Units"/);
+  assert.match(csv,/"tariffRevenue",24,"USD"/);
+  assert.match(csv,/"deadweightLoss",8,"USD"/);
+  for (const tariff of [-1,0.1,11])
+    assert.throws(()=>parseSimulation(JSON.stringify({...data,trade:{...open.trade,tariff}})));
+});

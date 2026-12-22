@@ -79,3 +79,25 @@ JSON null or an empty CSV field. Slider elasticities remain positive magnitudes.
 A separate screen loads validated US snapshots from src/observations.ts. Each preset indexes prices and quantities by year starting in 2021. USDA Crop Production 2023 Summary (pages 10, 24 and 51) reports thousands of bushels. Crop Values summaries (page 8) give marketing year prices. EIA annual quantities are thousands of barrels. Multiply gasoline by 42 gallons per barrel and divide all quantities by 1,000 to display millions. Prices are nominal USD.
 
 The optional second argument to solve supplies the observed anchor. Zero shifts and the absolute values of signed elasticity inputs give slopes of magnitude |E|Q/P. The screen shares SVG graph paper and uses local axes centered on the anchor. Estimates apply only at that point. Crop defaults and gasoline supply are illustrative. Energy research estimates are proxies across years. The snapshot catalog is independent of simulation file formats.
+
+## Open economy
+
+The simulation calls applyTrade on the shifted market when trade.open is true.
+The country takes world price as given. Clamp the domestic clearing seller
+price (including any consumption policy) to the interval from world price
+to world price plus tariff. Apply a floor or ceiling to that local price.
+Imports can fill excess demand only at the upper endpoint and exports can
+absorb excess supply only at the lower endpoint. Otherwise ration local
+trades efficiently and report unmet demand or unsold supply separately.
+
+Consumption taxes raise the buyer price and subsidies lower it. Compute
+consumer and producer surplus at actual consumption and production respectively.
+National welfare adds tariff receipts and net consumption policy receipts.
+Deadweight loss uses unrestricted free trade at the same world price as its
+benchmark. The graph shades losses between each curve and the world price
+over the difference between actual and free-trade quantities.
+
+JSON v1 accepts optional trade settings (open boolean, worldPrice $0–40,
+tariff $0–10, both in $0.25 steps). Missing settings restore closed mode
+with $15 world price and zero tariff. Exported equilibrium remains the closed
+reference. Government interventions include trade flows and prices in open mode.

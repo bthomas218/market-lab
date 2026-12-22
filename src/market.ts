@@ -171,3 +171,49 @@ export function statistics(m: Market, policy: PriceLimit | UnitPolicy | null) {
     },
   };
 }
+
+export const tradeDefaults = { open: false, worldPrice: 15, tariff: 0 };
+export type TradeSettings = typeof tradeDefaults;
+
+export function applyTrade(m: Market, { worldPrice, tariff }: TradeSettings,
+  policy: PriceLimit | UnitPolicy | null = null) {
+  const unit = policy && "amount" in policy ? applyUnitPolicy(m, policy) : null;
+  const wedge = unit ? (unit.policy.kind === "Tax" ? 1 : -1) * unit.policy.amount : 0;
+  const clearing = unit?.sellerPrice ?? m.price;
+  const unrestricted = Math.max(worldPrice, Math.min(clearing, worldPrice + tariff));
+  const domesticPrice = policy && "price" in policy
+    ? (policy.kind === "Floor" ? Math.max : Math.min)(policy.price, unrestricted)
+    : unrestricted;
+  const buyerPrice = domesticPrice + wedge;
+  const demanded = Math.max(0, m.demand(buyerPrice));
+  const supplied = Math.max(0, m.supply(domesticPrice));
+  const gap = Math.abs(demanded - supplied) < 1e-9 ? 0 : demanded - supplied;
+  const imports = domesticPrice === worldPrice + tariff ? Math.max(0, gap) : 0;
+  const exports = domesticPrice === worldPrice ? Math.max(0, -gap) : 0;
+  const shortage = Math.max(0, gap - imports);
+  const excessSupply = Math.max(0, -gap - exports);
+  const consumption = demanded - shortage;
+  const production = supplied - excessSupply;
+  const status = imports ? "Importer" : exports ? "Exporter" : "No trade";
+  const tariffRevenue = imports * tariff;
+  const governmentBalance = tariffRevenue + consumption * wedge;
+  // Integrate each curve to its own realized quantity, including rationing.
+  const consumer = consumption * ((m.demandPrice(0) + m.demandPrice(consumption)) / 2 - buyerPrice);
+  const producer = production * (domesticPrice - (m.supplyPrice(0) + m.supplyPrice(production)) / 2);
+  const privateSurplus = consumer + producer;
+  const totalSurplus = privateSurplus + governmentBalance;
+  const free = Math.max(0, m.demand(worldPrice)) ** 2 / (2 * m.demandSlope)
+    + Math.max(0, m.supply(worldPrice)) ** 2 / (2 * m.supplySlope);
+  const deadweightLoss = free - totalSurplus < 1e-9 ? 0 : free - totalSurplus;
+  return {
+    domesticPrice, worldPrice, tariff, buyerPrice, sellerPrice: domesticPrice,
+    imports, exports, status, demanded, supplied, shortage, excessSupply,
+    consumption, production, tariffRevenue, governmentBalance,
+    welfare: { consumer, producer, privateSurplus, totalSurplus, deadweightLoss },
+    elasticity: {
+      demandPoint: demanded ? -m.demandSlope * buyerPrice / demanded : null,
+      supplyPoint: supplied ? m.supplySlope * domesticPrice / supplied : null,
+    },
+  };
+}
+export type TradeOutcome = ReturnType<typeof applyTrade>;

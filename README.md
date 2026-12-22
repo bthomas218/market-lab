@@ -71,3 +71,16 @@ Choose **Import**, drop or select a MarketLab JSON file, review the settings and
 ## Real-World Market
 
 Choose a US market and reference year (2021–2023), inspect the linked USDA or EIA sources and select **Load market data**. Edit the signed elasticities to explore local approximations for wheat, corn, soybeans, gasoline or crude oil. Reset restores the estimates. The historical snapshots work offline. The model assumes the observed point clears the market, even when production differs from domestic consumption. Switching back preserves your simulation.
+
+## International trade
+
+In Simulation, choose **Open Economy** to reveal International trade in the
+sidebar. Set the world price and import tariff in dollars per unit. With the
+default curves, a $15 world price and $2 tariff yield a $17 domestic price,
+12 imports, $24 in tariff revenue and $8 in deadweight loss. Raise the world
+price to $25 to see exports. The tariff applies only to imports.
+
+The graph shows world and domestic prices, with orange shading for tariff
+revenue and purple shading for welfare loss. Domestic taxes and subsidies
+apply to consumption. Switch back to Closed Economy to suspend trade or
+use Reset to restore all default market inputs.
