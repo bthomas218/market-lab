@@ -4,8 +4,8 @@ This document outlines instructions for working on the project for AI agents.
 
 ## Technology Stack
 
-- **Frontend:** Streamlit
-- **Backend:** Python
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS and native SVG
+- **Economic model:** Client-side TypeScript in `src/market.ts`
 - **Version Control:** Git
 
 ## Guidelines

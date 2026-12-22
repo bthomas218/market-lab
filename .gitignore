@@ -1,62 +1,16 @@
-# Python bytecode and compiled extensions
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-
-# Build and packaging
-build/
+node_modules/
 dist/
-wheels/
-.eggs/
-*.egg
-*.egg-info/
-*.whl
-pip-wheel-metadata/
-*.manifest
-*.spec
-
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-__pypackages__/
-
-# Local configuration and secrets
+coverage/
+*.tsbuildinfo
+*.log
 .env
 .env.*
 !.env.example
 !.env.template
-.streamlit/secrets.toml
 /.aws/
-
-# Tests and coverage
-.pytest_cache/
-.hypothesis/
-.tox/
-.nox/
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
-*.cover
-
-# Type checkers and linters
-.mypy_cache/
-.pyre/
-.pytype/
-.ruff_cache/
-
-# Notebooks, documentation and runtime files
-.ipynb_checkpoints/
-docs/_build/
-.cache/
-*.log
-
-# Editors and OS files
+.venv/
+__pycache__/
 .idea/
 .vscode/
-*.swp
 .DS_Store
 Thumbs.db
