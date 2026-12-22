@@ -18,10 +18,27 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement consumer and producer surplus calculations
 - [ ] Add export functionality for graph data
 
+### Acceptance Criteria
+
+- All features implemented in each phase should meet the specified requirements.
+- The application should pass all automated tests.
+- The user interface should be consistent with the style guide.
+- Documentation should be updated to reflect any changes in functionality.
+
 **Phase 3: Advanced Features**
 
 - [ ] Implement tariffs and international trade controls
 - [ ] Implement real-world economic data integration
+
+### Acceptance Criteria
+
+- All features implemented in Phase 3 should meet the specified requirements.
+- The application should pass all automated tests.
+- The user interface should be consistent with the style guide.
+- Documentation should be updated to reflect any changes in functionality.
+- Controls work and graph renders accordingly
+- The application should handle edge cases gracefully and provide meaningful error messages.
+- Real-world economic data integration should be accurate and reliable.
 
 **Phase 4: AI Integration**
 
@@ -35,3 +52,9 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [ ] Deploy the application to a public hosting platform
 - [ ] Implement automated testing and continuous integration
 - [ ] Establish a maintenance schedule for updates and bug fixes
+
+### Out of Scope
+
+- Any features not explicitly listed in the roadmap phases are considered out of scope.
+- External integrations not mentioned in the roadmap are out of scope.
+- Any changes to the underlying architecture or technology stack are out of scope unless explicitly stated in a future phase.

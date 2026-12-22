@@ -14,4 +14,11 @@ This document outlines instructions for working on the project for AI agents.
 - Follow the roadmap outlined in `docs/ROADMAP.md`.
 - Follow the style guide outlined in `docs/STYLEGUIDE.md` for consistent UI design and formatting.
 - Ensure that any changes to the codebase maintain consistency with the architecture and roadmap.
-- Update documentation in `docs/` and `README.md` whenever significant changes are made to the application.
+- Update documentation in `docs/` and `README.md` whenever significant changes are made to the application
+
+## Verification Commands
+
+Run the following commands to verify the project before calling anything done successfully.
+
+- `npm run build` to ensure the project compiles successfully.d
+- `npm test` to run the test suite and verify that all tests pass.
