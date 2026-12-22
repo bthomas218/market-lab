@@ -27,8 +27,29 @@ The roadmap for the Marketlab application outlines the planned features and impr
 
 **Phase 3: Advanced Features**
 
-- [ ] Implement tariffs and international trade controls
-- [ ] Implement real-world economic data integration
+## International Trade
+
+- [ ] Implement world price modeling
+- [ ] Implement imports and exports
+- [ ] Implement tariffs
+- [ ] Implement import quotas
+- [ ] Calculate government tariff revenue
+- [ ] Calculate trade-related deadweight loss
+
+## Real-World Economic Data Integration
+
+- [ ] Create economic data API integration layer
+  - [ ] Fred API Integration
+  - [ ] EIA API Integration
+  - [ ] World Bank WITS API Integration
+  - [ ] UN Comtrade API Integration
+  - [ ] USDA API API Integration
+- [ ] Implement data caching and validation
+- [ ] Implement elasticity-based curve calibration
+- [ ] Create real-world market presets
+- [ ] Implement custom CSV dataset imports
+- [ ] Add data citations and observation dates
+- [ ] Include real-world data metadata in JSON exports
 
 ### Acceptance Criteria
 
