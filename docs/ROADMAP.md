@@ -65,7 +65,10 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [ ] Implement structured simulation commands
 - [ ] Validate AI-generated parameters
 - [ ] Implement natural-language simulation controls
-- [ ] Implement AI-generated graph explanations
+- [ ] Context aware functionallity depending on the active tab
+  - [ ] Hypothetical: AI tutor explaining economic concepts and providing guidance on using the simulation
+  - [ ] Historical: AI analyst providing insights and analysis based on historical data
+  - [ ] Real World AI: AI Economic Analyst that can simulate economic scenarios based on user input
 
 **Phase 6: Deployment and Maintenance**
 
