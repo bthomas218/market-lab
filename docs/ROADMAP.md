@@ -25,9 +25,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - The user interface should be consistent with the style guide.
 - Documentation should be updated to reflect any changes in functionality.
 
-**Phase 3: Advanced Features**
-
-## International Trade
+**Phase 3: International Trade**
 
 - [ ] Implement world price modeling
 - [ ] Implement imports and exports
@@ -36,7 +34,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [ ] Calculate government tariff revenue
 - [ ] Calculate trade-related deadweight loss
 
-## Real-World Economic Data Integration
+**Phase 4: Real-World Market Integration**
 
 - [ ] Create economic data API integration layer
   - [ ] Fred API Integration
