@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { Chart } from "./Chart";
 import {
   applyLimit,
+  applyUnitPolicy,
+  explainPolicy,
+  type UnitPolicy,
   calculateSurplus,
   type PriceLimit,
   type Outcome,
@@ -104,6 +107,10 @@ function Header() {
           line shows the selected limit. Its solid segment marks unmet demand or
           unsold supply when the limit binds. Zoom out to see quantities beyond
           the axes.
+        </p>
+        <p>
+          The orange line connects the buyer price (red) and seller price
+          (green). Orange shading shows tax revenue, and stripes show subsidy cost.
         </p>
         <p>
           Consumer surplus (red) is what buyers would have paid above the
@@ -234,8 +241,8 @@ function PriceControls({
   limit,
   set,
 }: {
-  limit: PriceLimit | null;
-  set: (value: PriceLimit | null) => void;
+  limit: PriceLimit | UnitPolicy | null;
+  set: (value: PriceLimit | UnitPolicy | null) => void;
 }) {
   return (
     <div className="expression">
@@ -244,12 +251,12 @@ function PriceControls({
         <div className="flex items-center gap-2">
           <span className="size-4 rounded-full bg-(--policy)" />
           <label htmlFor={limit ? "limit" : undefined}>
-            Price {limit ? limit.kind.toLowerCase() : "controls"}
+            {limit ? limit.kind + ("amount" in limit ? " per unit" : " price") : "Government policy"}
           </label>
-          {limit && <output htmlFor="limit">${limit.price.toFixed(2)}</output>}
+          {limit && <output htmlFor="limit">${("amount" in limit ? limit.amount : limit.price).toFixed(2)}</output>}
         </div>
-        <div className="modes" role="group" aria-label="Price controls">
-          {(["Off", "Ceiling", "Floor"] as const).map((kind) => (
+        <div className="modes" role="group" aria-label="Government policy">
+          {(["Off", "Ceiling", "Floor", "Tax", "Subsidy"] as const).map((kind) => (
             <button
               key={kind}
               aria-pressed={(limit?.kind ?? "Off") === kind}
@@ -258,6 +265,7 @@ function PriceControls({
                   set(
                     kind === "Off"
                       ? null
+                      : kind === "Tax" || kind === "Subsidy" ? { kind, amount: 4 }
                       : { kind, price: kind === "Ceiling" ? 15 : 25 },
                   );
               }}
@@ -272,14 +280,16 @@ function PriceControls({
               id="limit"
               type="range"
               min={0}
-              max={40}
+              max={"amount" in limit ? 10 : 40}
               step={0.25}
-              value={limit.price}
-              onChange={(e) => set({ ...limit, price: e.target.valueAsNumber })}
+              value={"amount" in limit ? limit.amount : limit.price}
+              onChange={(e) => set("amount" in limit
+                ? { ...limit, amount: e.target.valueAsNumber }
+                : { ...limit, price: e.target.valueAsNumber })}
             />
             <div className="limits">
               <span>$0</span>
-              <span>$40</span>
+              <span>${"amount" in limit ? 10 : 40}</span>
             </div>
           </>
         )}
@@ -315,9 +325,10 @@ function App() {
   const [original, setOriginal] = useState(true);
   const [guides, setGuides] = useState(true);
   const market = solve(scenario);
-  const [limit, setLimit] = useState<PriceLimit | null>(null);
-  const outcome = limit ? applyLimit(market, limit) : null;
-  const surplus = calculateSurplus(market, outcome);
+  const [limit, setLimit] = useState<PriceLimit | UnitPolicy | null>(null);
+  const unit = limit && "amount" in limit ? applyUnitPolicy(market, limit) : null;
+  const outcome = limit && "price" in limit ? applyLimit(market, limit) : null;
+  const surplus = calculateSurplus(market, unit ?? outcome);
   return (
     <>
       <Header />
@@ -365,7 +376,8 @@ function App() {
               Market insights
             </h2>
             {outcome && <p>{outcome.explanation}</p>}
-            {(!outcome ||
+            {unit && <p>{explainPolicy(market, unit)}</p>}
+            {!unit && (!outcome ||
               controls.some(([key]) => scenario[key] !== defaults[key])) && (
               <p>{explain(scenario, market)}</p>
             )}
@@ -375,7 +387,7 @@ function App() {
           <div className="results" aria-live="polite">
             <h2>
               <i />
-              Equilibrium
+              {unit ? "Before policy" : "Equilibrium"}
             </h2>
             <Metric
               label="Price"
@@ -388,12 +400,21 @@ function App() {
               change={market.quantityChange}
             />
           </div>
+          {unit && (
+            <div className="outcome fiscal" aria-live="polite">
+              <span>Buyers pay <b>${unit.buyerPrice.toFixed(2)}</b></span>
+              <span>Sellers receive <b>${unit.sellerPrice.toFixed(2)}</b></span>
+              <span>Traded <b>{unit.traded.toFixed(2)}</b></span>
+              <span>Government {unit.policy.kind === "Tax" ? "revenue" : "cost"} <b>${unit.governmentTotal.toFixed(2)}</b></span>
+            </div>
+          )}
           {outcome && <Results outcome={outcome} />}
           <div className="surplus" aria-live="polite">
             <span>Consumer surplus <b>${surplus.consumer.toFixed(2)}</b></span>
             <span>Producer surplus <b>${surplus.producer.toFixed(2)}</b></span>
           </div>
           <Chart
+            unit={unit?.policy.amount ? unit : null}
             outcome={outcome}
             market={market}
             original={original}

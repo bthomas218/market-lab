@@ -41,3 +41,12 @@ linear curves exactly.
 Efficient rationing assigns trades to the highest-value buyers and lowest-cost
 sellers. No trade yields zero gains. Negative marginal costs are retained.
 Only the SVG polygons are clipped to the viewport.
+
+## Per-unit policies
+
+Row 5 selects one price limit or one unit policy. For a signed wedge w
+(positive tax, negative subsidy), applyUnitPolicy computes buyer price
+P* + aw/(a+d), seller price P* − dw/(a+d), and volume Q* − adw/(a+d).
+Government revenue or expenditure equals |w| times volume. Each surplus
+formula uses its own side's price. The graph keeps both original economic
+curves and clips the government rectangle and surplus polygons to the view.

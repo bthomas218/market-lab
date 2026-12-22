@@ -19,6 +19,8 @@ export function solve(s: Scenario) {
   return {
     price,
     quantity,
+    demandSlope: d,
+    supplySlope: a,
     demand,
     supply,
     demandPrice: (units: number) => p + (q + s.demandShift - units) / d,
@@ -84,15 +86,42 @@ export function applyLimit(m: Market, limit: PriceLimit) {
 }
 export type Outcome = ReturnType<typeof applyLimit>;
 
+export type UnitPolicy = { kind: "Tax" | "Subsidy"; amount: number };
+
+export function applyUnitPolicy(m: Market, policy: UnitPolicy) {
+  const { demandSlope: d, supplySlope: a } = m;
+  const wedge = policy.kind === "Tax" ? policy.amount : -policy.amount;
+  const buyerPrice = m.price + (a / (a + d)) * wedge;
+  const sellerPrice = m.price - (d / (a + d)) * wedge;
+  const traded = m.quantity - ((a * d) / (a + d)) * wedge;
+  return {
+    policy, buyerPrice, sellerPrice, traded,
+    governmentTotal: policy.amount * traded,
+  };
+}
+export type UnitOutcome = ReturnType<typeof applyUnitPolicy>;
+
+export function explainPolicy(m: Market, o: UnitOutcome) {
+  if (!o.policy.amount) return "At $0 per unit the market is unchanged.";
+  const tax = o.policy.kind === "Tax";
+  const buyers = Math.abs(o.buyerPrice - m.price).toFixed(2);
+  const sellers = Math.abs(o.sellerPrice - m.price).toFixed(2);
+  const incidence = m.demandSlope === m.supplySlope
+    ? "Both sides respond equally to price and split the amount evenly."
+    : `${m.demandSlope < m.supplySlope ? "Buyers" : "Sellers"} are less responsive to price and ${tax ? "bear more of the tax" : "receive more of the subsidy"}.`;
+  return `Buyers pay $${buyers} ${tax ? "more" : "less"} and sellers receive $${sellers} ${tax ? "less" : "more"} per unit. Trade ${tax ? "falls" : "rises"} by ${Math.abs(o.traded - m.quantity).toFixed(2)} units. ${incidence}`;
+}
+
 export type Surplus = { consumer: number; producer: number };
 
-export function calculateSurplus(m: Market, outcome: Outcome | null = null): Surplus {
-  const p = outcome?.price ?? m.price;
+export function calculateSurplus(m: Market, outcome: Outcome | UnitOutcome | null = null): Surplus {
+  const buyer = outcome && "buyerPrice" in outcome ? outcome.buyerPrice : outcome?.price ?? m.price;
+  const seller = outcome && "sellerPrice" in outcome ? outcome.sellerPrice : buyer;
   const q = outcome?.traded ?? m.quantity;
   if (!q) return { consumer: 0, producer: 0 };
   // Efficient rationing selects the highest valuations and lowest costs first.
   return {
-    consumer: (q / 2) * (m.demandPrice(0) + m.demandPrice(q) - 2 * p),
-    producer: (q / 2) * (2 * p - m.supplyPrice(0) - m.supplyPrice(q)),
+    consumer: (q / 2) * (m.demandPrice(0) + m.demandPrice(q) - 2 * buyer),
+    producer: (q / 2) * (2 * seller - m.supplyPrice(0) - m.supplyPrice(q)),
   };
 }

@@ -14,7 +14,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 **Phase 2: Intermediate Features**
 
 - [x] Implement elasticity controls for supply and demand
-- [ ] Implement taxes and subsidies controls
+- [x] Implement taxes and subsidies controls
 - [x] Implement consumer and producer surplus calculations
 - [ ] Add export functionality for graph data
 

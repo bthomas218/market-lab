@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/market.ts";
+import { applyUnitPolicy, applyLimit, calculateSurplus, defaults, solve, baseline } from "../src/market.ts";
 
 test("matches the original linear market", () => {
   assert.equal(baseline.demand(0), 100);
@@ -135,4 +135,35 @@ test("surplus matches integrated gains across control extremes", () => {
               assert.ok(Math.abs(total - gains) < 1e-8);
             }
         }
+});
+
+test("per-unit policies split prices and update both surplus areas", () => {
+  for (const [kind, buyer, seller, quantity, total, gains] of [
+    ["Tax", 22, 18, 56, 224, 784],
+    ["Subsidy", 18, 22, 64, 256, 1024],
+  ] as const) {
+    const o = applyUnitPolicy(baseline, { kind, amount: 4 });
+    assert.deepEqual([o.buyerPrice, o.sellerPrice, o.traded, o.governmentTotal],
+      [buyer, seller, quantity, total]);
+    assert.deepEqual(calculateSurplus(baseline, o), { consumer: gains, producer: gains });
+    const zero = applyUnitPolicy(baseline, { kind, amount: 0 });
+    assert.deepEqual(calculateSurplus(baseline, zero), calculateSurplus(baseline));
+    assert.equal(zero.governmentTotal, 0);
+  }
+});
+
+test("policy prices clear both curves across slider extremes", () => {
+  for (const demandShift of [-20, 20])
+    for (const supplyShift of [-20, 20])
+      for (const demandElasticity of [1 / 3, 2])
+        for (const supplyElasticity of [1 / 3, 2])
+          for (const kind of ["Tax", "Subsidy"] as const) {
+            const m = solve({ demandShift, supplyShift, demandElasticity, supplyElasticity });
+            const o = applyUnitPolicy(m, { kind, amount: 10 });
+            assert.ok(Math.abs(m.demand(o.buyerPrice) - o.traded) < 1e-8);
+            assert.ok(Math.abs(m.supply(o.sellerPrice) - o.traded) < 1e-8);
+            assert.ok(Math.abs(o.buyerPrice - o.sellerPrice - (kind === "Tax" ? 10 : -10)) < 1e-8);
+            if (demandElasticity < supplyElasticity)
+              assert.ok(Math.abs(o.buyerPrice - m.price) > 5);
+          }
 });

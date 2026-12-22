@@ -45,3 +45,15 @@ giving buyers $1,125 and sellers $625. A $25 floor reverses those amounts.
 The model assumes the highest-value buyers and lowest-cost sellers trade first.
 Totals include the full curves, even where shading extends outside the graph.
 The default supply curve starts at −$10.
+
+## Taxes and subsidies
+
+Choose **Tax** or **Subsidy** in row 5 to replace any active price limit.
+Adjust the amount from $0 to $10 per unit in $0.25 steps. The orange line
+joins the buyer price (red) and seller price (green) at the traded quantity.
+Solid orange shading shows tax revenue. Stripes show government subsidy cost.
+The muted dot marks equilibrium before the policy. Use **Show policy** if
+a price falls outside the current view.
+
+With the default curves, a $4 tax reduces trade to 56 units and raises $224.
+A $4 subsidy increases trade to 64 units and costs $256.

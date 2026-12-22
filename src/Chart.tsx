@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { baseline, type Market, type Outcome } from "./market";
+import { baseline, type Market, type Outcome, type UnitOutcome } from "./market";
 
 const levels = [2, 1.5, 1, 0.75, 0.5, 0.25];
 const ticks = (count: number) => Array.from({ length: count + 1 }, (_, i) => i);
@@ -32,11 +32,13 @@ const paper = (
 );
 
 export function Chart({
+  unit,
   outcome,
   market,
   original,
   guides,
 }: {
+  unit: UnitOutcome | null;
   outcome: Outcome | null;
   market: Market;
   original: boolean;
@@ -56,11 +58,13 @@ export function Chart({
     setView({
       level: next,
       left: constrain(
-        Math.round(market.quantity - 60 * scale),
+        Math.round((unit?.traded ?? market.quantity) - 60 * scale),
         0,
         Math.max(0, 120 - 120 * scale),
       ),
-      bottom: constrain(
+      bottom: unit
+        ? Math.round((unit.buyerPrice + unit.sellerPrice) / 2 - 20 * scale)
+        : constrain(
         Math.round(market.price - 20 * scale),
         0,
         Math.max(0, 40 - 40 * scale),
@@ -104,14 +108,17 @@ export function Chart({
       );
     });
   }
-  const traded = outcome?.traded ?? market.quantity;
+  const traded = unit?.traded ?? outcome?.traded ?? market.quantity;
   const paid = outcome?.price ?? market.price;
-  function area(priceAt: (quantity: number) => number) {
+  const tx = x(traded);
+  const by = y(unit?.buyerPrice ?? paid);
+  const sy = y(unit?.sellerPrice ?? paid);
+  function area(priceAt: (quantity: number) => number, price: number) {
     return [
-      [0, paid],
+      [0, price],
       [0, priceAt(0)],
       [traded, priceAt(traded)],
-      [traded, paid],
+      [traded, price],
     ].map(([q, p]) => `${x(q)},${y(p)}`).join(" ");
   }
   const limitY = outcome ? y(outcome.limit.price) : 0;
@@ -153,19 +160,45 @@ export function Chart({
           width="100%"
           height="100%"
           role="img"
-          aria-label={`Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
+          aria-label={unit ? `${unit.policy.kind}: ${fmt(traded)} units, buyers pay $${fmt(unit.buyerPrice)}, sellers receive $${fmt(unit.sellerPrice)}` : `Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
         >
           {paper}
           {traded > 0 && (
             <svg viewBox="0 0 100 100" preserveAspectRatio="none"
               overflow="hidden" pointerEvents="none" fillOpacity={0.17}>
-              <polygon points={area(market.demandPrice)} fill="var(--red)" />
-              <polygon points={area(market.supplyPrice)} fill="var(--green)" />
+              <polygon points={area(market.demandPrice, unit?.buyerPrice ?? paid)} fill="var(--red)" />
+              <polygon points={area(market.supplyPrice, unit?.sellerPrice ?? paid)} fill="var(--green)" />
             </svg>
+          )}
+          {unit && (
+            <g fill="#fa7e19">
+              <pattern id="subsidy" patternUnits="userSpaceOnUse" width="7" height="7">
+                <path d="M0 7L7 0" stroke="#fa7e19" strokeWidth="2" />
+              </pattern>
+              <rect x={x(0) + "%"} width={tx - x(0) + "%"}
+                y={Math.min(by, sy) + "%"} height={Math.abs(by - sy) + "%"}
+                fill={unit.policy.kind === "Tax" ? "#fa7e19" : "url(#subsidy)"}
+                opacity={unit.policy.kind === "Tax" ? 0.28 : 0.65} />
+            </g>
           )}
           {original && curves(baseline, true)}
           {curves(market)}
-          {guides && visible && (
+          {unit && (
+            <g strokeWidth="2">
+              {guides && (
+                <g strokeDasharray="7 5">
+                  <line x2={tx + "%"} y1={by + "%"} y2={by + "%"} stroke="var(--red)" />
+                  <line x2={tx + "%"} y1={sy + "%"} y2={sy + "%"} stroke="var(--green)" />
+                  <line x1={tx + "%"} x2={tx + "%"} y1={Math.max(by, sy) + "%"} y2="100%" stroke="var(--blue)" />
+                </g>
+              )}
+              <line x1={tx + "%"} x2={tx + "%"} y1={by + "%"} y2={sy + "%"} stroke="#fa7e19" strokeWidth="4" />
+              <circle cx={cx + "%"} cy={cy + "%"} r="5" fill="var(--blue)" opacity=".5" />
+              <circle cx={tx + "%"} cy={by + "%"} r="5" fill="var(--red)" />
+              <circle cx={tx + "%"} cy={sy + "%"} r="5" fill="var(--green)" />
+            </g>
+          )}
+          {!unit && guides && visible && (
             <g stroke="var(--blue)" strokeWidth="2" strokeDasharray="7 5">
               <line x2={cx + "%"} y1={cy + "%"} y2={cy + "%"} />
               <line x1={cx + "%"} x2={cx + "%"} y1={cy + "%"} y2="100%" />
@@ -228,7 +261,7 @@ export function Chart({
             {limitY < 0 ? "↑" : limitY > 100 ? "↓" : ""}
           </span>
         )}
-        {visible && (
+        {!unit && visible && (
           <div className="point" style={{ left: cx + "%", top: cy + "%" }}>
             <div
               className="bubble"
@@ -256,9 +289,9 @@ export function Chart({
           </div>
         )}
       </div>
-      {!visible && (
+      {(unit ? tx < 0 || tx > 100 || Math.min(by, sy) < 0 || Math.max(by, sy) > 100 : !visible) && (
         <button className="recenter" onClick={() => zoom(2)}>
-          Show equilibrium
+          {unit ? "Show policy" : "Show equilibrium"}
         </button>
       )}
       <div className="tools">
@@ -276,7 +309,7 @@ export function Chart({
         >
           −
         </button>
-        <button aria-label="Reset graph view" onClick={() => zoom(2)}>
+        <button aria-label="Reset graph view" onClick={() => setView({ level: 2, left: 0, bottom: 0 })}>
           <svg
             width="20"
             height="20"

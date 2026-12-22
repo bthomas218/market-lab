@@ -646,3 +646,26 @@ strong {
     display: block;
   }
 }
+
+.modes {
+  flex-wrap: wrap;
+}
+.modes button {
+  flex: 1 0 33%;
+}
+.modes button:nth-child(n+4) {
+  border-top: 1px solid var(--line);
+}
+.modes button:nth-child(4) {
+  border-left: none;
+}
+.fiscal {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fiscal span:first-child {
+  color: var(--red);
+}
+.fiscal span:nth-child(2) {
+  color: var(--green);
+}
