@@ -33,13 +33,15 @@ export const paper = (
 );
 
 export function Chart({
-  view,setView, trade,
+  view,setView, trade, anchor, commodity,
   unit,
   outcome,
   market,
   original,
   guides,
 }: {
+  anchor?: Market;
+  commodity?: string;
   trade: TradeOutcome | null;
   view:typeof initialView;
   setView:(v:typeof initialView)=>void;
@@ -52,14 +54,21 @@ export function Chart({
 
   const [hover, setHover] = useState<{ q: number; p: number } | null>(null);
   const { left, bottom, level } = view;
-  const width = 120 * levels[level],
-    height = 40 * levels[level];
+  const spanQ = anchor ? Math.max(2 * anchor.quantity, 1.2 * Math.max(market.quantity, trade?.supplied ?? 0, trade?.demanded ?? 0, outcome?.demanded ?? 0, outcome?.supplied ?? 0, unit?.traded ?? 0)) : 120;
+  const spanP = anchor ? Math.max(2 * anchor.price, 1.2 * Math.max(market.price, trade?.buyerPrice ?? 0, trade?.sellerPrice ?? 0, outcome?.limit.price ?? 0, unit?.buyerPrice ?? 0, unit?.sellerPrice ?? 0)) : 40;
+  const width = spanQ * levels[level], height = spanP * levels[level];
   const x = (q: number) => ((q - left) / width) * 100;
   const y = (p: number) => 100 - ((p - bottom) / height) * 100;
   const cx = x(market.quantity),
     cy = y(market.price);
   function zoom(next: number) {
     const scale = levels[next];
+    if (anchor) {
+      setHover(null);
+      return setView({level:next,
+        left: Math.max(0,(trade?.consumption ?? unit?.traded ?? market.quantity) - spanQ * scale / 2),
+        bottom: Math.max(0,(trade?.domesticPrice ?? outcome?.price ?? market.price) - spanP * scale / 2)});
+    }
     setView({
       level: next,
       left: constrain(
@@ -141,15 +150,15 @@ export function Chart({
           });
         }}
       >
-        <span className="priceAxis">Price ($)</span>
-        <span className="quantityAxis">Quantity</span>
+        <span className="priceAxis">Price (${commodity && "/"+commodity})</span>
+        <span className="quantityAxis">Quantity{commodity && " (million "+commodity+"s)"}</span>
         {ticks(12).map((i) => (
           <span
             key={i}
-            className="xtick"
+            className="xtick" hidden={!!anchor && i % 2 !== 0}
             style={{ left: (i / 12) * 100 + "%" }}
           >
-            {fmt(left + (i * width) / 12)}
+            {anchor ? Math.round(left + i * width / 12) : fmt(left + (i * width) / 12)}
           </span>
         ))}
         {ticks(8).map((i) => (
@@ -186,8 +195,9 @@ export function Chart({
                 opacity={unit.policy.kind === "Tax" ? 0.28 : 0.65} />
             </g>
           )}
-          {original && curves(baseline, true)}
+          {original && curves(anchor ?? baseline, true)}
           {curves(market)}
+          {original && anchor && <circle cx={x(anchor.quantity)+"%"} cy={y(anchor.price)+"%"} r="8" stroke="var(--muted)" strokeWidth="2" fill="none"/>}
           {unit && (
             <g strokeWidth="2">
               {guides && (

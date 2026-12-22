@@ -91,3 +91,7 @@ unrestricted. With the default curves, a $15 world price, a $2 tariff and an
 8-unit quota, the domestic price rises to $18. Domestic license holders earn
 $8 in quota rent (teal) and the government collects $16 in tariffs (orange).
 Turn the quota off to compare outcomes without losing the slider setting.
+
+### Real World Market
+
+Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit. File import and export remain available only in Hypothetical Market.

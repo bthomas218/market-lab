@@ -40,11 +40,11 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement elasticity-based curve calibration
 - [x] Create real-world market presets (US snapshots, 2021–2023)
 - [x] Add data citations and observation dates
-- [ ] Connect real-world data to existing simulation engine
-- [ ] Enable economic intervention controls
-- [ ] Display baseline vs. simulated curves
-- [ ] Compare historical and simulated economic metrics
-- [ ] Enable international trade controls
+- [x] Connect real-world data to existing simulation engine
+- [x] Enable economic intervention controls
+- [x] Display baseline vs. simulated curves
+- [x] Compare historical and simulated economic metrics
+- [x] Enable international trade controls
 - [ ] Export data sources and modeling assumptions
 
 ### Acceptance Criteria

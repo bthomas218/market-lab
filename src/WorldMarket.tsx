@@ -1,0 +1,77 @@
+import { MarketControls } from "./MarketControls";
+import { useState } from "react";
+import { Chart, paper } from "./Chart";
+import { MarketLoader } from "./RealMarket";
+import { initialView } from "./simulation";
+import { startWorld, simulateWorld } from "./world";
+import type { MarketObservation } from "./observations";
+
+const format = (v: number) => v.toLocaleString("en-US", {maximumFractionDigits: 3});
+
+export function WorldMarket() {
+  const [state, set] = useState<ReturnType<typeof startWorld>>();
+  const [view, setView] = useState(initialView);
+  const [original, show] = useState(true);
+  const [guides, guide] = useState(true);
+  function load(row: MarketObservation) {
+    set(startWorld(row));
+    setView(initialView);
+    show(true);
+    guide(true);
+  }
+  const loader = <div className="real p-5 space-y-3">
+    <h2 className="text-2xl">Real World Market</h2>
+    <MarketLoader loaded={state?.row} load={load}/>
+  </div>;
+  if (!state) return <main><aside>{loader}</aside><div className="stage">
+    <svg className="absolute inset-0 w-full h-full" aria-hidden>{paper}</svg>
+    <div className="relative m-auto text-center bg-(--paper) p-5">
+      <h2>Load a market to start simulating</h2>
+      <p>Compare policies and trade against a fixed historical baseline.</p>
+    </div>
+  </div></main>;
+
+  const {row, scenario, policy, trade, anchor} = state;
+  const {market,t,unit,outcome,rows,valid} = simulateWorld(state);
+  const update = (patch: Partial<typeof state>) => {
+    set({...state,...patch});
+    setView(initialView);
+  };
+  return <main className="world">
+    <aside>
+      <details key={row.market+row.year}><summary>Load another baseline</summary>{loader}</details>
+      <MarketControls row={row} scenario={scenario} setScenario={scenario=>update({scenario})}
+        trade={trade} setTrade={trade=>update({trade})} quotaBinding={t?.quotaBinding}
+        limit={policy} setLimit={policy=>update({policy})}
+        original={original} setOriginal={show} guides={guides} setGuides={guide}
+        reset={()=>load(row)}/>
+      <section>
+        <h2>{row.market} · US {row.year}</h2>
+        <p>Baseline elasticities · Demand {row.demand} · Supply {row.supply}</p>
+      </section>
+    </aside>
+    <article>
+      <div className="p-4 border-b border-(--line)">
+        <h2>{row.market} · US {row.year}</h2>
+        {original && "Dashed baseline · Solid simulation"}
+        {valid && t && " · "+t.status+(t.quotaBinding?" · Binding quota":"")}
+        {valid && outcome && " · "+outcome.status}
+      </div>
+      {valid ? <>
+        <Chart anchor={anchor} commodity={row.unit} market={market} trade={t} unit={unit} outcome={outcome}
+          view={view} setView={setView} original={original} guides={guides}/>
+        <div className="comparison">
+          <p>Observed price ($/{row.unit}) and quantity (million {row.unit}s) anchor the model. Welfare and fiscal estimates in million USD.</p>
+          <p>In this simulation, buyers pay ${format(rows[0][2])} per {row.unit} and consume {format(rows[2][2])} million {row.unit}s.
+            {t && (t.imports ? " Imports cover the domestic shortfall." : t.exports ? " Producers export excess output." : " There is no international trade.")}
+          </p>
+          <table><thead><tr><th>Metric</th><th>Baseline</th><th>Simulated</th><th>Change</th></tr></thead>
+            <tbody>{rows.map(([name,a,b])=><tr key={name}><th>{name}</th><td>{format(a)}</td><td>{format(b)}</td>
+              <td>{format(Math.abs(b-a)<0.0005?0:b-a)}</td></tr>)}</tbody>
+          </table>
+          <p>Loss is measured against {t?"free trade at the selected world price":"unrestricted equilibrium"} with the current shifts.</p>
+        </div>
+      </> : <p role="alert" className="p-5">These settings exceed the model’s range. Reduce shifts or intervention amounts, check elasticities, or reset the simulation.</p>}
+    </article>
+  </main>;
+}

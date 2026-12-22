@@ -795,3 +795,31 @@ strong {
   .tradeResults { padding:0; justify-content:space-around }
   .tradeResults strong { font-size:14px }
 }
+
+.world summary { cursor:pointer; padding:16px 20px; color:var(--blue); font-weight:600 }
+.world article { min-height:0; overflow:auto }
+.world .canvas { min-height:330px }
+.comparison { padding:12px 20px; border-top:1px solid var(--line); overflow:auto; max-height:34vh; flex-shrink:0; font-size:13px }
+.comparison p { color:var(--muted); margin:4px 0 }
+.comparison table { width:100%; font-variant-numeric:tabular-nums; text-align:right }
+.comparison :is(th,td) { padding:5px; border-bottom:1px solid var(--line) }
+.comparison th:first-child { text-align:left }
+.comparison thead { position:sticky; top:-12px; background:var(--panel) }
+@media(max-width:1100px){
+  .topbar > div > button {font-size:0;gap:0;padding:4px}
+  .topbar > div > button svg {width:20px}
+  .topbar nav { gap:10px; font-size:13px; margin-left:0 }
+}
+@media(max-width:860px){
+  .world article { position:static; height:auto; order:0 }
+  .comparison { max-height:none; padding:10px; font-size:12px }
+  .topbar { height:94px; padding-bottom:38px; position:relative }
+  .topbar nav { position:absolute;bottom:0;left:5px;right:5px;justify-content:space-around;font-size:clamp(11px,3vw,14px) }
+}
+.world .quantityAxis { white-space:nowrap; font-size:13px }
+.world .xtick:not([hidden]) { display:block; font-size:11px }
+.world .xtick[hidden] { display:none }
+@media(max-width:520px){
+  .world .xtick:not([hidden]):nth-child(4n+1) { display:none }
+  .world .quantityAxis { left:42%; font-size:12px }
+}

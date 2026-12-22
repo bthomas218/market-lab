@@ -10,10 +10,14 @@ import {
   type MarketObservation,
 } from "./observations";
 
-export function RealMarket() {
+export function MarketLoader({loaded, load, live = false}: {
+  loaded?: MarketObservation;
+  load: (row: MarketObservation) => void;
+  live?: boolean;
+}) {
   const [market, setMarket] = useState<Commodity>("Wheat");
   const [year, setYear] = useState(2023);
-  const [loaded, load] = useState<MarketObservation>();
+
   const o = lookup(market, year);
   const [inputs, setInputs] = useState(["-0.3", "0.4"]);
   const [d, s] = inputs.map(Number);
@@ -22,7 +26,7 @@ export function RealMarket() {
     setInputs(next);
     const [demand, supply] = next.map(Number);
     if (
-      loaded &&
+      live && loaded &&
       loaded.market === market &&
       loaded.year === year &&
       validEstimates(demand, supply)
@@ -37,9 +41,7 @@ export function RealMarket() {
   }
 
   return (
-    <main className="real">
-      <aside className="p-6 space-y-4">
-        <h2 className="text-2xl">Historical Market</h2>
+    <>
         <label>
           Market
           <select
@@ -132,6 +134,17 @@ export function RealMarket() {
             </button>
           </>
         )}
+    </>
+  );
+}
+
+export function RealMarket() {
+  const [loaded, load] = useState<MarketObservation>();
+  return (
+    <main className="real">
+      <aside className="p-6 space-y-4">
+        <h2 className="text-2xl">Historical Market</h2>
+        <MarketLoader loaded={loaded} load={load} live />
       </aside>
       <div className="stage">
         {loaded ? (

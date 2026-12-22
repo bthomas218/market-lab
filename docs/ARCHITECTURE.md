@@ -108,3 +108,9 @@ as a boolean and an integer from 0 to 260. Older files default to a disabled
 10-unit quota. Missing trade settings restore closed mode
 with $15 world price and zero tariff. Exported equilibrium remains the closed
 reference. Government interventions include trade flows and prices in open mode.
+
+## Real World Market
+
+The historical loader supplies a snapshot to startWorld in src/world.ts. Its fixed closed-economy reference uses observed price and quantity with the selected elasticity magnitudes. Curves and welfare are model estimates. Percentage shifts translate to absolute quantities before solving. simulateWorld compares actual policy or trade outcomes with the reference, using the existing welfare benchmarks. The chart accepts an optional anchor and commodity unit for scaling. Tab state lasts for the browser session until reload.
+
+Both simulation tabs render MarketControls. Each tab owns its simulation and reset behavior. Passing a historical observation scales shifts, policy amounts and trade controls to that baseline.
