@@ -35,7 +35,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Calculate government tariff revenue
 - [x] Calculate trade-related deadweight loss
 
-**Phase 4: Real-World Market Integration**
+**Phase 4: Historical Market Integration**
 
 - [x] Implement elasticity-based curve calibration
 - [x] Create real-world market presets (US snapshots, 2021–2023)

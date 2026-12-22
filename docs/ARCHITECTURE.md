@@ -74,7 +74,7 @@ multiply signed demand and supply slopes by the respective buyer or seller
 price divided by quantity demanded or supplied. Zero denominators produce
 JSON null or an empty CSV field. Slider elasticities remain positive magnitudes.
 
-## Real-World Market
+## Historical Market
 
 A separate screen loads validated US snapshots from src/observations.ts. Each preset indexes prices and quantities by year starting in 2021. USDA Crop Production 2023 Summary (pages 10, 24 and 51) reports thousands of bushels. Crop Values summaries (page 8) give marketing year prices. EIA annual quantities are thousands of barrels. Multiply gasoline by 42 gallons per barrel and divide all quantities by 1,000 to display millions. Prices are nominal USD.
 

@@ -39,7 +39,7 @@ export function RealMarket() {
   return (
     <main className="real">
       <aside className="p-6 space-y-4">
-        <h2 className="text-2xl">Real-World Market</h2>
+        <h2 className="text-2xl">Historical Market</h2>
         <label>
           Market
           <select

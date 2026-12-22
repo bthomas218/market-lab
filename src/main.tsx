@@ -69,7 +69,7 @@ function Header({real,setReal,sim,restore}:{real:boolean;setReal:(v:boolean)=>vo
             ))}
           </div>
           MarketLab
-          <nav><button aria-pressed={!real} onClick={()=>setReal(false)}>Simulation</button><button aria-pressed={real} onClick={()=>setReal(true)}>Real-World Market</button></nav>
+          <nav><button aria-pressed={!real} onClick={()=>setReal(false)}>Hypothetical Market</button><button aria-pressed={real} onClick={()=>setReal(true)}>Historical Market</button></nav>
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           {!real && <FileDialogs sim={sim} restore={restore}/>}
