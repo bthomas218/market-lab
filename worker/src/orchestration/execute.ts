@@ -40,15 +40,17 @@ export function execute(sim:Sim,command:Command|null){
   return {directions,current,proposed,settings:next,baseline,baselineSettings:benchmark,changes,label};
 }
 
-export function summary(run:ReturnType<typeof execute>,compare:boolean){
+export function factLines(run:ReturnType<typeof execute>,compare:boolean){
   const before:Record<string,number>=run.baseline.metrics;
-  const lines=Object.entries(run.proposed.metrics).filter(([k])=>k!=="privateSurplus")
+  const lines=Object.fromEntries(Object.entries(run.proposed.metrics).filter(([k])=>k!=="privateSurplus")
     .map(([k,n])=>{
       const money=!["consumption","production","imports","exports","quantityDemanded","quantitySupplied"].includes(k);
       const format=(x:number)=>money?"$"+x.toFixed(2):String(+x.toFixed(2));
       const name=k==="consumer"||k==="producer"?k+" surplus":k.replace(/[A-Z]/g,c=>" "+c.toLowerCase());
-      return name+" "+(compare && k in before?format(before[k])+" → ":"")+format(n);
-    });
+      const delta=run.changes[k];
+      const change=compare && k in before && Math.abs(delta)>=1e-8?" ("+(delta>0?"+":"−")+format(Math.abs(delta))+")":"";
+      return [k,name+" "+(compare && k in before?format(before[k])+" → ":"")+format(n)+change];
+    }));
   const {scenario:s,trade}=run.settings;
   const notes=trade?.open?"World price fixed at $"+trade.worldPrice.toFixed(2)+".":run.proposed.incidence;
   const incidence=run.label==="Without tariff" && run.changes.buyerPrice>0
@@ -58,6 +60,13 @@ export function summary(run:ReturnType<typeof execute>,compare:boolean){
   const outcome=run.proposed.outcome;
   const quota=outcome && "quotaEnabled" in outcome && outcome.quotaEnabled?
     (outcome.quotaBinding?"The import quota binds.":"The import quota does not bind."):"";
-  return [quota,incidence,limit,compare?run.label+" → scenario":"Current graph",...lines,notes,
-    "Reference elasticities (demand, supply) "+[s.demandElasticity,s.supplyElasticity].map(x=>+x.toFixed(3)).join(", ")].filter(Boolean).join("\n");
+  return {...lines,...Object.fromEntries(Object.entries({quota,incidence,limit,notes,
+    elasticities:"Reference elasticities (demand, supply) "+[s.demandElasticity,s.supplyElasticity].map(x=>+x.toFixed(3)).join(", ")})
+    .filter(([,value])=>value))} as Record<string,string>;
+}
+
+export function summary(run:ReturnType<typeof execute>,compare:boolean,ids:string[]=[]){
+  const lines=factLines(run,compare);
+  const ordered=new Set([...ids,...Object.keys(lines)]);
+  return [compare?run.label+" → scenario":"Current graph",...[...ordered].map(id=>lines[id])].join("\n");
 }

@@ -52,11 +52,16 @@ function difference(after:Run["proposed"],before:Run["baseline"],key:string){
 }
 
 const direction=new RegExp(String.raw`\b(${names}) (?:also |now |actually )?(rises?|increases?|grows?|goes up|falls?|decreases?|drops?|declines?|goes down|stays unchanged|remains unchanged)\b`,"gi");
-export function groundingIssue(text:string,run:Run,compare:boolean){
-  if(!numbersMatch(text,verifiedFacts(run)))return "unverified number";
+export function groundingIssue(text:string,run:Run,compare:boolean,legacy=false){
+  if(legacy && !numbersMatch(text,verifiedFacts(run)))return "unverified number";
   if(/foreign exporters? (?:can |may |could )?(?:lower|reduce|absorb)|(?:tariff|quota) (?:raises?|lowers?|changes?|reduces?) the world price|world price (?:falls|rises|changes) (?:because of|due to|in response to) (?:the )?(?:tariff|quota)/i.test(text))
     return "foreign price response";
   const outcome=run.proposed.outcome;
+  if(run.settings.trade?.open && run.settings.trade.tariff &&
+    /(?:split|share|bear|burden|incidence|pay|borne|divided)[^.]*?(?:equally|evenly|equal shares)|equal (?:tariff )?(?:incidence|burden|split)/i.test(text))
+    return "incorrect tariff incidence";
+  if(outcome && "limit" in outcome && (outcome.binding?
+    /(?:floor|ceiling) (?:does not bind|is non-?binding)/i.test(text):/(?:floor|ceiling) (?:binds|is binding)/i.test(text)))return "incorrect limit status";
   if(outcome && "quotaEnabled" in outcome && outcome.quotaEnabled){
     const binds=/\bquota (?:would bind|binds|is binding|is below|becomes binding)\b/i.test(text);
     const slack=/\bquota (?:would not bind|does not bind|is not binding|is non-?binding)\b/i.test(text);

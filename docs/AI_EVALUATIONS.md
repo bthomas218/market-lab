@@ -17,7 +17,7 @@ npm run eval:ai
 npm run eval:ai -- --repeat 3
 ```
 
-The runner calls the orchestrator directly, bypassing HTTP middleware and the Cloudflare rate limiter. It runs serially. Budget up to three provider calls per case or 180 per full pass. A provider failure stops the run. Check attempted versus planned counts before comparing runs.
+The runner calls the orchestrator directly, bypassing HTTP middleware and the Cloudflare rate limiter. It runs serially. Budget up to nine calls per case or 540 per full pass including retries. Only evaluations retry network errors, timeouts, 429 and 5xx responses, twice per request after 250 and 500 ms. The runner continues after errors and records stage, category and optional HTTP status. Failed counts include unavailable cases. Completed cases include scored failures. Numerical and conceptual flags classify the first detected issue separately from total fallbacks. Check attempted versus planned counts before comparing runs.
 
 ## Reading results
 
@@ -38,7 +38,7 @@ The same 60 prompts and strict pass criteria remain. Follow-up cases now supply 
 
 Compare the same model and repeat count. The original 5.1 run passed 42 of 60 with 113 provider calls. Offline tests cannot predict the next live score.
 
-## Phase 5.3 offline replay
+## Offline replay
 
 Use a local report with the same fixture IDs and prompt text. For example, the Phase 5.2 archive can be checked with the following command.
 
@@ -46,6 +46,6 @@ Use a local report with the same fixture IDs and prompt text. For example, the P
 npm run eval:replay -- worker/evals/reports/1797990545407.json
 ```
 
-Replay replaces provider calls with archived plans and explanations. For rejected answers it uses the discarded model text when available. For accepted answers it separates prose from the saved solver summary using known section headings. It reports missing responses as unavailable. Reports store final plans only, so replay cannot reproduce intermediate attempts, evaluate new prompt wording or estimate live performance. No API key or provider requests are involved.
+Replay replaces provider calls with archived plans and explanations. Version 1 reports replay structured explanations directly. Older reports exercise the legacy numeric validator. For rejected legacy answers it uses the discarded model text when available. For accepted answers it separates prose from the saved solver summary using known section headings. It reports missing responses as unavailable. Reports store final plans only, so replay cannot reproduce intermediate attempts, evaluate new prompt wording or estimate live performance. No API key or provider requests are involved.
 
 The original 60 live cases and strict scoring rules remain unchanged. The additional offline grounding tests exercise incomplete requests, numeric substitutions, binding status, scenario comparisons and false execution claims. Live reports record the reason for each fallback in actual.groundingIssue.

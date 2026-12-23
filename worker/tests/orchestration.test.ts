@@ -11,7 +11,7 @@ async function run(t,item,plans,text="Domestic buyers face higher prices."){
     const body=JSON.parse(init.body);
     const input=JSON.parse(body.input);
     assert.equal(input.model_assumptions.world_price,"fixed_exogenous");
-    const result=body.text.format.name==="plan"?plans.shift():{text};
+    const result=body.text.format.name==="plan"?plans.shift():{text,factIds:[]};
     if(item===tariff && body.text.format.name==="explanation"){
       assert.equal(input.baseline.metrics.imports,20);
       assert.equal(input.changes.consumer,-325);

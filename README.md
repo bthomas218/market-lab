@@ -113,7 +113,7 @@ After loading a valid simulation, **Export** offers PNG, JSON and CSV. JSON alwa
 
 ### Tutor evaluations
 
-The Hypothetical tutor plans and validates requested scenarios before explaining calculated results. Ask for a preview without changing the graph to keep current controls. Run `npm test` for offline coverage or `npm run eval:ai -- --list` to browse the synthetic cases. [AI evaluations](docs/AI_EVALUATIONS.md) covers optional paid model runs.
+The Hypothetical tutor plans and validates requested scenarios before explaining calculated results. The worker renders solver values and comparisons alongside qualitative model guidance. Ask for a preview without changing the graph to keep current controls. Run `npm test` for offline coverage or `npm run eval:ai -- --list` to browse the synthetic cases. [AI evaluations](docs/AI_EVALUATIONS.md) covers optional paid model runs.
 
 Phase 5.2 resolves common commands locally. Try “Set a $2 tariff” followed by “Now double it.” The explanation still uses OpenAI. See [Tutor behavior](docs/COPILOT.md).
 

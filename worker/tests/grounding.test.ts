@@ -21,10 +21,10 @@ for(const message of ["Set a tariff.","Introduce a tax","Add a subsidy","Set a p
 function scenario(message,initial=sim){
   const {plan,command}=validatePlan(localPlan({sim:initial,message,history:[]}),message);
   const run=execute(initial,command);
-  return {run,answer:text=>explain({text},plan,run)};
+  return {run,answer:(text,factIds=[])=>explain({text,factIds},plan,run),legacy:text=>explain({text},plan,run,true)};
 }
 test("verify numbers against the named fact, including wrong-variable swaps",()=>{
-  const {answer}=scenario("Set a $3 tax");
+  const {legacy:answer}=scenario("Set a $3 tax");
   assert.equal(answer("A $3 tax raises the buyer price to $21.50. Sellers receive $18.50.").fallback,false);
   for(const text of ["A $4 tax","Buyer price is $18.50.","Buyers pay $3.","Consumption is $57.","Imports are 999."])
     assert.equal(answer(text).issue,"unverified number");
@@ -36,7 +36,7 @@ test("reported execution differs from a proposal or conditional preview",()=>{
   assert.equal(answer("I've applied the tariff.").issue,"unconfirmed execution");
 });
 test("distinguish student world price changes from tariff effects",()=>{
-  assert.equal(scenario("What if the world price is $25?").answer("The world price rises to $25.").fallback,false);
+  assert.equal(scenario("What if the world price is $25?").legacy("The world price rises to $25.").fallback,false);
   const {answer}=scenario("Show a $2 tariff");
   assert.ok(answer("The world price falls.").fallback);
   assert.ok(answer("The tariff lowers the world price.").fallback);
@@ -74,4 +74,24 @@ test("follow-up comparisons start with the existing tariff",()=>{
 
 test("conceptual tax questions do not require an amount",()=>{
   assert.equal(localPlan({message:"Show tax incidence",sim,history:[]}),undefined);
+});
+
+test("solver formats selected comparisons and rejects unsupported claims",()=>{
+  const {answer}=scenario("Set a $3 tax");
+  const result=answer("The tax creates a wedge.",["production","buyerPrice"]);
+  assert.equal(result.fallback,false);
+  assert.match(result.text,/scenario\nproduction 60 → 57 \(−3\)\nbuyer price \$20.00 → \$21.50/);
+  assert.match(result.text,/seller price \$20.00 → \$18.50/);
+  assert.match(result.text,/Buyers pay \$1.50 more/);
+  for(const id of ["imports","constructor","madeUp"])assert.equal(answer("A wedge.",[id]).issue,"invalid fact reference");
+  assert.equal(answer("Production falls to 57.").issue,"unverified number");
+  assert.match(scenario("Apply a $4 subsidy").answer("Trade expands.").text,/production 60 → 64/);
+  assert.match(scenario("Set a quota of 50 units.").answer("The quota does not bind.").text,/imports 20 → 20/);
+});
+test("equal domestic prices do not imply equal tariff incidence",()=>{
+  const {answer}=scenario("Set a $5 tariff");
+  const result=answer("Buyers and sellers split the burden equally.");
+  assert.equal(result.issue,"incorrect tariff incidence");
+  assert.match(result.text,/imports 20 → 0/);
+  assert.match(result.text,/tariff revenue \$0.00 → \$0.00/);
 });

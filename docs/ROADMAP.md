@@ -52,6 +52,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Separate intent, planning, solver execution and explanation
 - [x] Phase 5.2 deterministic control extraction, follow-up context and evaluation diagnostics
 - [x] Phase 5.3 solver-grounded explanations, missing-value clarification and offline replay
+- [x] Phase 5.4 structured solver facts and resilient evaluation runs
 - [x] Add offline orchestration tests and opt-in live model evaluations
 - [x] Validate AI-generated parameters
 - [x] Implement natural-language simulation controls

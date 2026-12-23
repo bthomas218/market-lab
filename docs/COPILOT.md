@@ -36,10 +36,10 @@ The worker first checks for blocked instructions and complete, recognizable requ
 
 The optional request field `lastParameter` names the single numeric control changed by the last confirmed tutor edit. The worker reads its value from the validated current snapshot. Undo, clearing the conversation, manual economic edits and multi-control changes invalidate the reference. “Now double it” asks for clarification if no single reference exists. Preview calculations leave the graph and edit reference unchanged.
 
-## Phase 5.3 explanation checks
+## Phase 5.4 explanation checks
 
 A request such as “Set a tariff” asks for the missing amount before any model call or graph change. The worker distinguishes a request to keep the graph unchanged from a question about the graph.
 
 The solver provides proposed values and changes relative to a labeled benchmark. When a tariff or quota opens trade, the comparison starts with that market without the new restriction. When editing an active policy, the comparison starts with the previous settings. The summary distinguishes desired demand and supply from actual consumption and production.
 
-The worker checks recognized numeric claims against the named metric, including prices rounded to cents. It also checks common phrases about changes, quota binding, foreign prices and whether the graph was updated. It falls back to calculated results when a claim cannot be verified. These are language heuristics. They can reject valid phrasing and miss paraphrased errors.
+The internal explainer returns qualitative `text` and `factIds` that prioritize solver lines in the full summary. Theory answers use an empty list. The worker rejects unknown IDs and digits or currency and percentage symbols in prose. It formats prices, quantities and signed changes directly from the solver. It also checks common phrases about changes, quota binding, foreign prices and whether the graph was updated. It falls back to calculated results when a claim cannot be verified. These are language heuristics. They can reject valid phrasing and miss paraphrased errors.

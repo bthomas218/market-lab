@@ -149,4 +149,4 @@ The Hono route delegates to worker/src/orchestration/. A structured plan identif
 
 Phase 5.2 resolves complete control requests locally before calling the semantic planner. Both paths converge on validatePlan and execute. The optional lastParameter is derived from confirmed before and after settings in React. The worker never accepts an independent client-provided prior value. Evaluation traces stay internal.
 
-The explanation stage derives verifiedFacts and direction labels from the shared solver. The worker checks model prose before returning it and retains fallback diagnostics only in the internal evaluation trace. The React client owns graph confirmation. Offline replay substitutes archived responses for the OpenAI transport.
+The explanation stage derives an allowlist of formatted facts and direction labels from the shared solver. The worker checks model prose before returning it and retains fallback diagnostics only in the internal evaluation trace. The React client owns graph confirmation. Offline replay substitutes archived responses for the OpenAI transport.
