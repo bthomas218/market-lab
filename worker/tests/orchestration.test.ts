@@ -11,6 +11,10 @@ async function run(t,item,plans,text="Domestic buyers face higher prices."){
     const body=JSON.parse(init.body);
     const input=JSON.parse(body.input);
     assert.equal(input.model_assumptions.world_price,"fixed_exogenous");
+    if(body.text.format.name==="explanation" && input.plan.intent==="answer_economics"){
+      assert.deepEqual(input.availableFacts,{});
+      assert.equal(body.text.format.schema.properties.factIds.maxItems,0);
+    }
     const result=body.text.format.name==="plan"?plans.shift():{text,factIds:[]};
     if(item===tariff && body.text.format.name==="explanation"){
       assert.equal(input.baseline.metrics.imports,20);
@@ -89,4 +93,23 @@ test("numeric shifts use current controls",async t=>{
   const sim={...tariff.question.sim,scenario:{...tariff.question.sim.scenario,demandShift:4}};
   const {reply}=await run(t,{question:{...tariff.question,sim,message:"Increase demand by 5 units."}},[]);
   assert.equal(reply.command.demandShift,9);
+});
+
+for(const [id,text] of [
+  ["theory-003","A tariff can create a wedge between domestic and world prices."],
+  ["theory-004","A drop in economy-wide spending can cause a recession."],
+  ["theory-006","Marginal utility is the extra satisfaction from consuming another unit."],
+  ["tariff-006","The quota is not binding. A quota binds only when set below free-trade imports."],
+  ["follow-004","The burden is split through the domestic price change, not equally by default."]
+])test(id+" accepts grounded guidance",async t=>{
+  const item=cases.find(c=>c.id===id);
+  const {reply,trace}=await run(t,item,[mockPlan(item.expected)],text);
+  assert.deepEqual(check(item,trace,reply),[]);
+  assert.ok(reply.text.includes(text));
+});
+test("theory-003 rejects a domestic buyer-seller tariff wedge",async t=>{
+  const item=cases.find(c=>c.id==="theory-003");
+  const {trace}=await run(t,item,[mockPlan(item.expected)],
+    "Think of the tariff as creating a wedge between what buyers pay and what sellers receive.");
+  assert.equal(trace.groundingIssue,"incorrect tariff wedge");
 });

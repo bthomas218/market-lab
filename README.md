@@ -111,10 +111,32 @@ After loading a valid simulation, **Export** offers PNG, JSON and CSV. JSON alwa
 - `shared/` holds the solver, simulation parser, and tutor contract.
 - `worker/` handles validation, rate limits and OpenAI requests.
 
+### How we improved the AI tutor (Phases 5.1–5.5)
+
+The Hypothetical Market tutor went from **42 to 59 passes on the same 60-case benchmark** using `gpt-5.4-mini` throughout. We improved how the app interprets requests, calculates outcomes and checks explanations. Those steps can fail independently. A tutor can set the right tax and calculate the right price, yet still give the student an unhelpful answer.
+
+| Phase | Strict passes in live evaluation | Execution accuracy | Grounding flags |
+| --- | ---: | ---: | ---: |
+| 5.1 | 42/60 (70.0%) | 64.71% | 3 |
+| 5.2 | 50/60 (83.3%) | 100% | 7 |
+| 5.3 | 8/45 (17.8%, incomplete) | 97.06% | 36 |
+| 5.4 | 55/60 (91.7%) | 100% | 5 |
+| 5.5 | 59/60 (98.3%) | 100% | 1 |
+
+A strict pass requires every applicable check to pass. Execution accuracy covers cases that require a calculation, including previews. A grounding flag means an explanation failed a check, even if the calculation was correct. The 5.3 run stopped after 45 attempts, so its score covers a different subset.
+
+**5.1 — Measure each step.** We separated planning, command validation, simulation and explanation. The model proposed a plan, the worker checked it, and the shared economic solver calculated the outcome. The benchmark showed that the tutor often missed a requested simulation before it even reached the explanation step.
+
+**5.2 — Resolve explicit controls locally.** Try “Set a $2 tariff” followed by “Now double it.” The worker can extract the amount and use the last confirmed control to resolve “it.” If the reference is ambiguous, the tutor asks for clarification. Execution reached 100%, though the benchmark still caught one unauthorized graph edit.
+
+**5.3 — Check explanations against the solver.** We added checks for values and directions of change, clarified incomplete requests and introduced offline replay. The first validator was too strict. It could reject “quantity falls from 60 to 57” because it expected a single value next to a metric name. The tutor fell back to a calculated summary in 36 cases. Replay let us reproduce those failures without another paid run.
+
+**5.4 — Let the solver write the numbers.** The model now explains the intuition and selects relevant facts by ID. The worker formats the values, units and changes from the correct baseline. For example, a $3 tax on the default market takes production from 60 to 57 units. The worker can show both values and the three-unit decrease without parsing them out of a sentence. We also added bounded retries and made the evaluation runner continue after isolated errors.
+
+**5.5 — Refine the checks using failed cases.** We required an empty fact list for theory answers, distinguished a general rule about when quotas bind from a claim about the current quota, and taught the validator to recognize “not equally” in tariff explanations. The final run had no unauthorized edits. Its one failure was a false positive. The tutor correctly explained why an $8 tariff eliminated imports and revenue, but the validator mistook “the tariff is applied to positive imports” for a claim that the graph had changed.
+
+These scores describe individual runs on synthetic prompts. They do not measure every aspect of teaching quality. See [Tutor behavior](docs/COPILOT.md) for how previews and graph updates work.
+
 ### Tutor evaluations
 
-The Hypothetical tutor plans and validates requested scenarios before explaining calculated results. The worker renders solver values and comparisons alongside qualitative model guidance. Ask for a preview without changing the graph to keep current controls. Run `npm test` for offline coverage or `npm run eval:ai -- --list` to browse the synthetic cases. [AI evaluations](docs/AI_EVALUATIONS.md) covers optional paid model runs.
-
-Phase 5.2 resolves common commands locally. Try “Set a $2 tariff” followed by “Now double it.” The explanation still uses OpenAI. See [Tutor behavior](docs/COPILOT.md).
-
-Use `npm run eval:replay -- <report-path>` to check an archived tutor evaluation offline. See [AI evaluations](docs/AI_EVALUATIONS.md) for replay limitations.
+Run `npm test` for offline regression tests or `npm run eval:ai -- --list` to browse the cases. Use `npm run eval:replay -- <report-path>` to check archived responses offline. Replay cannot test a new prompt against the live model. See [AI evaluations](docs/AI_EVALUATIONS.md) for scoring details and optional paid runs.

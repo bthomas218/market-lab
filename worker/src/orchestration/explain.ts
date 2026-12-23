@@ -1,4 +1,3 @@
-
 import {factLines,summary,type execute} from "./execute.ts";
 import {groundingIssue} from "./grounding.ts";
 import type {Plan} from "./plan.ts";
@@ -16,7 +15,7 @@ export function explain(raw:unknown,p:Plan,run:ReturnType<typeof execute>,legacy
     typeof text!=="string"||!text.trim()||text.length>2800?"invalid explanation":
     success.test(text)?"unconfirmed execution":
     !legacy && /\d|[$%]/.test(text)?"unverified number":
-    !theory || /marketlab|graph|simulation/i.test(text)?groundingIssue(text,run,compare,legacy):undefined;
+    !theory || /marketlab|graph|simulation|tariff/i.test(text)?groundingIssue(text,run,compare,legacy):undefined;
   const computed=theory?"":summary(run,compare,issue||legacy?[]:factIds);
   if(issue)return {fallback:true,issue,text:computed||"I couldn't verify that explanation. Please rephrase your question."};
   return {fallback:false,text:[text,computed].filter(Boolean).join("\n\n")};

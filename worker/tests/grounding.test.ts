@@ -95,3 +95,10 @@ test("equal domestic prices do not imply equal tariff incidence",()=>{
   assert.match(result.text,/imports 20 → 0/);
   assert.match(result.text,/tariff revenue \$0.00 → \$0.00/);
 });
+
+test("qualifiers do not hide separate contradictory claims",()=>{
+  assert.equal(scenario("Set a quota of 50 units.").answer(
+    "A quota binds only when imports exceed the limit. This quota binds.").issue,"incorrect quota status");
+  assert.equal(scenario("Set a $5 tariff").answer(
+    "The burden is not equally split by default. Here buyers and sellers share it equally.").issue,"incorrect tariff incidence");
+});

@@ -57,13 +57,21 @@ export function groundingIssue(text:string,run:Run,compare:boolean,legacy=false)
   if(/foreign exporters? (?:can |may |could )?(?:lower|reduce|absorb)|(?:tariff|quota) (?:raises?|lowers?|changes?|reduces?) the world price|world price (?:falls|rises|changes) (?:because of|due to|in response to) (?:the )?(?:tariff|quota)/i.test(text))
     return "foreign price response";
   const outcome=run.proposed.outcome;
+  const tariffClaims=text.split(/[.!?;\n]/).filter(sentence=>/\btariffs?\b/i.test(sentence));
+  const domesticWedge=/\bwedge between (?:what (?:domestic )?buyers pay and (?:what )?(?:domestic )?sellers receive|(?:the )?(?:domestic )?buyer price and (?:the )?(?:domestic )?seller price)/i;
+  if(tariffClaims.some(sentence=>domesticWedge.test(
+    sentence.replace(/\b(?:no |(?:never|not) (?:create |creating )?(?:a )?)wedge\b/gi,""))))
+    return "incorrect tariff wedge";
+  const incidence=text.replace(/\b(?:not|never) (?:equally|evenly|in equal shares)\b/gi,"");
   if(run.settings.trade?.open && run.settings.trade.tariff &&
-    /(?:split|share|bear|burden|incidence|pay|borne|divided)[^.]*?(?:equally|evenly|equal shares)|equal (?:tariff )?(?:incidence|burden|split)/i.test(text))
+    /(?:split|share|bear|burden|incidence|pay|borne|divided)[^.]*?\b(?:equally|evenly|equal shares)\b|\bequal (?:tariff )?(?:incidence|burden|split)/i.test(incidence))
     return "incorrect tariff incidence";
   if(outcome && "limit" in outcome && (outcome.binding?
     /(?:floor|ceiling) (?:does not bind|is non-?binding)/i.test(text):/(?:floor|ceiling) (?:binds|is binding)/i.test(text)))return "incorrect limit status";
   if(outcome && "quotaEnabled" in outcome && outcome.quotaEnabled){
-    const binds=/\bquota (?:would bind|binds|is binding|is below|becomes binding)\b/i.test(text);
+    // A general condition does not assert the status of the current quota.
+    const claims=text.replace(/\ba quota (?:would bind|binds|is binding) (?:only )?(?:if|when)\b/gi,"");
+    const binds=/\bquota (?:would bind|binds|is binding|is below|becomes binding)\b/i.test(claims);
     const slack=/\bquota (?:would not bind|does not bind|is not binding|is non-?binding)\b/i.test(text);
     if(outcome.quotaBinding?slack:binds)return "incorrect quota status";
   }

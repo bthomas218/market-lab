@@ -42,8 +42,13 @@ export async function tutor(q:Question,key:string,model:string,trace:Trace={call
     const {plan,command}=validated;
     trace.plan=plan;
     trace.run=run;
-    const facts=factLines(run,plan.simulation.required);
-    const response=await ask("explanation",explainer,{...context,plan,...run,availableFacts:facts},object({text:{type:"string"},factIds:{type:"array",items:{type:"string",enum:Object.keys(facts)}}}));
+    const theory=plan.intent==="answer_economics";
+    const availableFacts=theory?{}:factLines(run,plan.simulation.required);
+    const factIds=theory
+      ?{type:"array",items:{type:"string"},maxItems:0}
+      :{type:"array",items:{type:"string",enum:Object.keys(availableFacts)}};
+    const response=await ask("explanation",explainer,{...context,plan,...run,availableFacts},
+      object({text:{type:"string"},factIds}));
     trace.explanation=response;
     const {text,fallback,issue}=explain(response,plan,run,trace.legacyReplay);
     trace.fallback=fallback;
