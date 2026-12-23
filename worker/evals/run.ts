@@ -29,7 +29,7 @@ evaluation: for(let round=1;round<=repeats;round++)for(const item of selected){
   const {calls,tokens,corrected,plan,run,fallback}=trace;
   results.push({id:item.id,round,prompt:item.question.message,expected:item.expected,
     actual:{plan,reply,metrics:run?.proposed.metrics,fallback,local:trace.local,
-      validationErrors:trace.validationErrors,discarded:trace.discarded},errors,calls,tokens,corrected:!!corrected,
+      validationErrors:trace.validationErrors,discarded:trace.discarded,groundingIssue:trace.groundingIssue},errors,calls,tokens,corrected:!!corrected,
     ms:Date.now()-start,review:!!run});
   console.log(item.id,errors.join(", ")||"OK");
   if(!reply)break evaluation;

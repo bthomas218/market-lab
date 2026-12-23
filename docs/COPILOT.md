@@ -35,3 +35,11 @@ A separate explanation request receives shared assumptions and calculated facts.
 The worker first checks for blocked instructions and complete, recognizable requests. Direct monetary controls, trade settings, shifts, elasticities and simple follow-ups can skip the planning API call. They use the same validators, solver and explanation stage as model-generated plans. For complex prompts, extracted settings guide the planner. The worker fills missing elasticity or quota settings and checks explicit amounts for conflicts before execution.
 
 The optional request field `lastParameter` names the single numeric control changed by the last confirmed tutor edit. The worker reads its value from the validated current snapshot. Undo, clearing the conversation, manual economic edits and multi-control changes invalidate the reference. “Now double it” asks for clarification if no single reference exists. Preview calculations leave the graph and edit reference unchanged.
+
+## Phase 5.3 explanation checks
+
+A request such as “Set a tariff” asks for the missing amount before any model call or graph change. The worker distinguishes a request to keep the graph unchanged from a question about the graph.
+
+The solver provides proposed values and changes relative to a labeled benchmark. When a tariff or quota opens trade, the comparison starts with that market without the new restriction. When editing an active policy, the comparison starts with the previous settings. The summary distinguishes desired demand and supply from actual consumption and production.
+
+The worker checks recognized numeric claims against the named metric, including prices rounded to cents. It also checks common phrases about changes, quota binding, foreign prices and whether the graph was updated. It falls back to calculated results when a claim cannot be verified. These are language heuristics. They can reject valid phrasing and miss paraphrased errors.

@@ -1,3 +1,4 @@
+import {verifiedFacts} from "./grounding.ts";
 import type {Question,Reply} from "../../../shared/copilot.ts";
 import {localPlan,targets} from "./extract.ts";
 import {model_assumptions} from "../../../shared/assumptions.ts";
@@ -9,7 +10,7 @@ import {validatePlan} from "./validatePlan.ts";
 import {execute} from "./execute.ts";
 import {explain} from "./explain.ts";
 
-export type Trace=Usage & {local?:boolean;discarded?:unknown;validationErrors?:string[];plan?:Plan;corrected?:boolean;fallback?:boolean;run?:ReturnType<typeof execute>};
+export type Trace=Usage & {local?:boolean;discarded?:unknown;groundingIssue?:string;validationErrors?:string[];plan?:Plan;corrected?:boolean;fallback?:boolean;run?:ReturnType<typeof execute>};
 export async function tutor(q:Question,key:string,model:string,trace:Trace={calls:0,tokens:0}):Promise<Reply>{
   const ask=client(key,model,trace);
   const local=localPlan(q);
@@ -41,9 +42,10 @@ export async function tutor(q:Question,key:string,model:string,trace:Trace={call
     const {plan,command}=validated;
     trace.plan=plan;
     trace.run=run;
-    const response=await ask("explanation",explainer,{...context,plan,...run},object({text:{type:"string"}}));
-    const {text,fallback}=explain(response,plan,run);
+    const response=await ask("explanation",explainer,{...context,plan,...run,verifiedFacts:verifiedFacts(run)},object({text:{type:"string"}}));
+    const {text,fallback,issue}=explain(response,plan,run);
     trace.fallback=fallback;
+    trace.groundingIssue=issue;
     if(fallback)trace.discarded=response;
     if(command && plan.simulation.apply_to_graph)return {type:"simulation",command,text};
     return {type:"answer",text:command?"Preview only.\n\n"+text:text};

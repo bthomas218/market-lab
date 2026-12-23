@@ -37,3 +37,15 @@ The same 60 prompts and strict pass criteria remain. Follow-up cases now supply 
 - Diagnostic reports include validation errors and discarded explanation text for synthetic cases. Treat model text as untrusted.
 
 Compare the same model and repeat count. The original 5.1 run passed 42 of 60 with 113 provider calls. Offline tests cannot predict the next live score.
+
+## Phase 5.3 offline replay
+
+Use a local report with the same fixture IDs and prompt text. For example, the Phase 5.2 archive can be checked with the following command.
+
+```sh
+npm run eval:replay -- worker/evals/reports/1797990545407.json
+```
+
+Replay replaces provider calls with archived plans and explanations. For rejected answers it uses the discarded model text when available. For accepted answers it separates prose from the saved solver summary using known section headings. It reports missing responses as unavailable. Reports store final plans only, so replay cannot reproduce intermediate attempts, evaluate new prompt wording or estimate live performance. No API key or provider requests are involved.
+
+The original 60 live cases and strict scoring rules remain unchanged. The additional offline grounding tests exercise incomplete requests, numeric substitutions, binding status, scenario comparisons and false execution claims. Live reports record the reason for each fallback in actual.groundingIssue.

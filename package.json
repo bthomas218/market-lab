@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "eval:ai": "node --env-file-if-exists=worker/.dev.vars worker/evals/run.ts",
+    "eval:replay": "node worker/evals/replay.ts",
     "dev": "node dev.js",
     "preview": "node dev.js preview",
     "dev:frontend": "npm run dev -w frontend",

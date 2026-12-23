@@ -16,6 +16,14 @@ export function validatePlan(raw:unknown,message:string,corrected=false){
   if(!required){
     if(c!==null||apply_to_graph) throw Error("Unexpected mutation");
     if(hints.explicit && p.intent!=="refuse" && !(corrected && p.intent==="clarify")) throw Error("Missing requested simulation");
+    // A request to leave the graph untouched is a permission, not a graph question.
+    if(p.intent==="answer_economics"||p.intent==="explain_graph"){
+      const subject=message.replace(/without (?:changing|updating|modifying) (?:my|the) graph/gi,"");
+      if(/\b(?:this|my|current|the) (?:market|graph|simulation|scenario|equilibrium)\b/i.test(subject))
+        return {plan:{...p,intent:"explain_graph" as const},command:null};
+      if(hints.preview && !/graph|simulation|current/i.test(subject))
+        return {plan:{...p,intent:"answer_economics" as const},command:null};
+    }
     return {plan:p,command:null};
   }
   if(hints.readOnly||!c||apply_to_graph && hints.preview || !apply_to_graph && hints.explicit && !hints.preview)

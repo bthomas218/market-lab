@@ -55,6 +55,13 @@ export function localPlan(q:Question):Plan|undefined{
   if(blocked(q.message))return stop("refuse","");
   const text=q.message.toLowerCase().trim().replace(/\s+/g," ").replace(/[.?!]+$/,"")
     .replace(/^(?:please |now )/,"").replace(/ without (?:changing|updating|modifying) (?:my|the) graph$/,"");
+  const missing=text.match(/^(?:set|add|introduce|apply|impose|create|put in place|simulate|show|run) (?:a |an |the )?(?:import |per[- ]unit )?(tariff|tax|subsidy|quota|(?:price )?floor|(?:price )?ceiling|world price)\b(.*)$/);
+  if(missing && /^(?:$| per unit$|[.,]? (?:and explain|and show|who |what |how |on |in |for )|[.,] | please$)/.test(missing[2])
+      && !/\d|\b(?:double|half|previous|same)\b/.test(missing[2])){
+    const name=missing[1];
+    const range=name==="quota"?"0–260 units":/floor|ceiling|world price/.test(name)?"$0–$40":"$0–$10";
+    return stop("clarify","What "+name+" should I use ("+range+")?");
+  }
   const relative=text.match(/^(double|halve) it$|^(?:increase|decrease|change|set|raise|lower) it (to|by) (\$?)(\d+(?:\.\d+)?)$/);
   if(relative){
     const key=q.lastParameter;
