@@ -142,3 +142,7 @@ independently selectable in CSV. PNG uses the active chart.
 The root npm workspace runs Vite in frontend/ and Hono via Wrangler in worker/. Vite proxies /api to localhost port 8787 for development and preview. Production requires routing /api to the worker on the frontend origin. Both applications import pure TypeScript from shared/. Market library re-exports preserve existing imports.
 
 The Hypothetical tutor sends a snapshot on submission. The worker validates it and computes outcomes independently. React validates the returned command again before updating economic state. Graph interaction and other tabs work offline once loaded. See [Copilot](COPILOT.md).
+
+### Tutor orchestration
+
+The Hono route delegates to worker/src/orchestration/. A structured plan identifies intent, simulation permissions, semantic commands and questions. Validation translates specific tariffs into the shared command format. The shared solver computes the current state, proposed outcome, comparison baseline and changes before an explanation request. Both prompts receive shared/assumptions.ts. The transport owns the shared timeout and has no authority to change the graph. Only validated public replies leave the worker. The browser compares the resulting economic state before showing Applied and Undo.

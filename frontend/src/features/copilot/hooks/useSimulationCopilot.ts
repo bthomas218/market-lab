@@ -16,13 +16,22 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
   const [undo,setUndo]=useState<{before:Simulation;after:string;index:number}>();
   const request=useRef<AbortController|null>(null);
   const key=economicKey(sim);
+  const applying=useRef<{before:Simulation;after:string;index:number;content:string} | null>(null);
   function cancel(){
     request.current?.abort();
     request.current=null;
     setPending(false);
   }
   useLayoutEffect(()=>{
-    if(undo && undo.after!==key) setUndo(undefined);
+    const change=applying.current;
+    if(change){
+      applying.current=null;
+      if(active && key===change.after){
+        setUndo(change);
+        setLines(list=>[...list,{role:"assistant",content:change.content}]);
+      }else setError("Graph update could not be confirmed.");
+    }
+    if(!change && undo && undo.after!==key) setUndo(undefined);
     if(request.current){
       cancel();
       setError("Market or tab changed. Ask again for the latest graph.");
@@ -36,18 +45,19 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
     setError("");
     setLines([...history,{role:"user",content:message}]);
     try{
-      const recent=history.slice(-10);
+      const recent=history.slice(-10).map(line=>({...line,content:line.content.slice(0,4000)}));
       while(recent.length && new Blob([JSON.stringify({message,sim,history:recent})]).size>32768) recent.shift();
       const reply=await ask({message,history:recent,sim},controller.signal);
       if(controller.signal.aborted)return;
-      let content=reply.text;
+      const content=reply.text;
       if(reply.type==="simulation"){
         const next=applyCommand(sim,reply.command);
         const summary=changes(sim,next);
         if(summary){
-          setUndo({before:sim,after:economicKey(next),index:history.length+1});
+          applying.current={before:sim,after:economicKey(next),index:history.length+1,
+            content:"Applied · "+summary+"\n\n"+content};
           restore(next);
-          content=summary+"\n\n"+content;
+          return;
         }
       }
       setLines(list=>[...list,{role:"assistant",content}]);

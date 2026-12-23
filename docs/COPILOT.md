@@ -16,8 +16,16 @@ Commands use absolute values. Reset starts with default economic settings. Null 
 
 ## Limits and privacy
 
-Chat lives in browser memory. The worker sends recent messages, settings and calculated results to OpenAI with store disabled. Provider retention policies still apply. Avoid sensitive information. Each turn can cost up to two provider calls. No API key is needed for npm test.
+Chat lives in browser memory. The worker sends recent messages, settings and calculated results to OpenAI with store disabled. Provider retention policies still apply. Avoid sensitive information. Each turn can cost up to three provider calls. No API key is needed for npm test.
 
 The Cloudflare binding limits clients to approximately ten tutor requests per IP per minute per location. Shared networks may hit this limit together. Origin checks do not authenticate clients. Configure provider spending controls before public release. Scope prompts and injection filters can miss attacks. The model has no general-purpose tools. Only validated economic settings can change.
 
 HTTP 400, 403, 413 and 415 indicate invalid requests, blocked origins, excess size and unsupported content types. Retry 429 after a minute. Check provider availability for 502 and worker secrets for 503.
+
+## Planning and execution
+
+The Hono orchestrator requests a structured intent and plan. It checks graph permissions, action cues, explicit monetary amounts, and supported settings. One correction attempt is available within the original 45-second deadline. Refusals and clarifications end the turn without changing controls.
+
+Concrete scenarios update the graph by default. “Calculate a $3 tariff without changing my graph” requests a preview. The worker enables trade for an import tariff, then compares the scenario with the same market at zero tariff. The price of foreign goods stays fixed. A sufficiently high tariff can eliminate imports, leaving zero tariff revenue.
+
+A separate explanation request receives shared assumptions and calculated facts. The solver formats the numerical summary. Detected unsupported claims trigger a fallback summary. These checks are heuristic and can miss errors in prose. Only the browser confirms an applied change after verifying its resulting state. See [AI evaluations](AI_EVALUATIONS.md).

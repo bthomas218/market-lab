@@ -1,7 +1,7 @@
 import {Hono} from "hono";
 import {bodyLimit} from "hono/body-limit";
 import {validate} from "../middleware/validate.ts";
-import {tutor} from "../services/openai.ts";
+import {tutor} from "../orchestration/orchestrator.ts";
 
 export const route=new Hono<{Bindings:Env & {OPENAI_API_KEY?:string}}>();
 route.use("*",async(c,next)=>{

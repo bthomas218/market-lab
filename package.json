@@ -10,6 +10,7 @@
     "worker"
   ],
   "scripts": {
+    "eval:ai": "node --env-file-if-exists=worker/.dev.vars worker/evals/run.ts",
     "dev": "node dev.js",
     "preview": "node dev.js preview",
     "dev:frontend": "npm run dev -w frontend",

@@ -45,3 +45,5 @@ Run the following commands to verify the project before calling anything done su
 - `shared/` - Pure solver, simulation parsing, command validation and API types.
 
 Use npm workspaces and the single root lockfile. Run verification from the root. Keep provider credentials and calls exclusively in the worker. Validate commands in both environments. Mock provider calls in tests. See [Copilot](docs/COPILOT.md).
+
+Keep tutor planning, command validation, solver execution and explanation separate in worker/src/orchestration/. Update shared assumptions alongside model changes. Add synthetic regression cases in worker/tests/fixtures/ and run npm test offline. Live evaluations are opt-in and billable. Leave them to the user unless explicitly authorized. See docs/AI_EVALUATIONS.md.

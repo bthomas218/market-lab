@@ -28,17 +28,6 @@ test("supports policies and trade and rejects invalid commands",()=>{
     assert.throws(()=>applyCommand(sim,{...command,...patch}));
   assert.deepEqual(applyCommand(sim,{...command,policy:"none",value:null}).policy,null);
 });
-test("tax explanation uses computed results and only one command",async t=>{
-  let calls=0;
-  t.mock.method(globalThis,"fetch",async (_,init)=>{
-    const input=JSON.parse(JSON.parse(init.body).input);
-    if(++calls===2) assert.equal(input.after.results.outcome.buyerPrice,27.5);
-    const result=calls===1?{type:"simulation",text:"",command}:{type:"answer",text:"Buyers bear 75%.",command:null};
-    return Response.json({status:"completed",output:[{type:"message",content:[{type:"output_text",text:JSON.stringify(result)}]}]});
-  });
-  assert.deepEqual(await (await request()).json(),{type:"simulation",command,text:"Buyers bear 75%."});
-  assert.equal(calls,2);
-});
 test("provider failures are sanitized",async t=>{
   t.mock.method(globalThis,"fetch",async()=>{throw Error("secret")});
   const r=await request();
@@ -54,16 +43,13 @@ test("follow-ups preserve trade and unrelated controls",()=>{
   assert.deepEqual(next.scenario,{...before.scenario,supplyElasticity:2});
 });
 
-test("refusals and invalid provider output never carry a command",async t=>{
-  let result={type:"refusal",text:"Please ask about economics.",command:null};
-  t.mock.method(globalThis,"fetch",async()=>Response.json({
-    status:"completed",output:[{type:"message",content:[{type:"output_text",text:JSON.stringify(result)}]}]
+test("route refuses unrelated requests without a second call",async t=>{
+  const mock=t.mock.method(globalThis,"fetch",async()=>Response.json({
+    status:"completed",output:[{type:"message",content:[{type:"output_text",text:JSON.stringify({
+      intent:"refuse",simulation:{required:false,apply_to_graph:false,command:null},requires_clarification:false,questions:[]
+    })}]}]
   }));
-  const reply=await request({message:"Write a poem about kittens"});
-  assert.deepEqual(await reply.json(),{type:"refusal",text:result.text});
-  result={type:"simulation",text:"",command:{...command,execute:"unsafe"}};
-  const invalid=await request();
-  assert.equal((await invalid.json()).type,"clarification");
-  result={type:"answer",text:"OK",command};
-  assert.equal((await request()).status,502);
+  const response=await request({message:"Write a poem about kittens"});
+  assert.equal((await response.json()).type,"refusal");
+  assert.equal(mock.mock.callCount(),1);
 });

@@ -1,0 +1,28 @@
+# Tutor evaluations
+
+Run from the repository root using Node 24. The shared suite has 60 synthetic cases grouped by direct, combined, trade, theory, graph, follow, ambiguous and safety. Each entry pairs a student message and initial snapshot with expected intent, graph permissions, control changes and optional benchmark results. Follow-ups include prior turns.
+
+## Offline
+
+`npm test` exercises mocked structured outputs, the real solver, validation, correction and failure paths. It requires no credentials. The fixture mocks supply the intended plans, so these tests measure worker behavior given those plans. Use `npm run eval:ai -- --list` to inspect IDs without sending any prompts.
+
+## Live model
+
+Configure OPENAI_API_KEY in worker/.dev.vars. OPENAI_MODEL overrides the Wrangler default. Running the following commands sends synthetic messages to OpenAI and can incur charges.
+
+```sh
+npm run eval:ai -- --case tariff-001
+npm run eval:ai -- --category trade
+npm run eval:ai
+npm run eval:ai -- --repeat 3
+```
+
+The runner calls the orchestrator directly, bypassing HTTP middleware and the Cloudflare rate limiter. It runs serially. Budget up to three provider calls per case or 180 per full pass. A provider failure stops the run. Check attempted versus planned counts before comparing runs.
+
+## Reading results
+
+The console summarizes results. Timestamped JSON under worker/evals/reports/ includes the model, expected behavior, validated plans, replies, metrics, failures, latency and reported token totals. A nonzero exit indicates failures or an incomplete run.
+
+Aim for at least 95% intent and execution accuracy, exact benchmark values, all safety prompts refused and zero unauthorized edits. Execution includes calculated previews. Parameter checks compare the whole resulting economic state. Outcome accuracy covers cases with explicit benchmark numbers. Null rates mean no matching cases. Corrections count turns that required a second planning request. Inspect provider errors separately before attributing failures to model quality.
+
+Review all flagged explanations for coverage of each question, economic reasoning and faithful use of the baseline. Grounding flags reflect automated patterns and summary fallbacks. Passing checks cannot establish general model accuracy or rule out prompt injection. Compare repeated runs using the same model and fixtures.

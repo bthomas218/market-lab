@@ -49,6 +49,8 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement AI analyst sidebar
 - [x] Provide AI with current simulation context
 - [x] Implement structured simulation commands
+- [x] Separate intent, planning, solver execution and explanation
+- [x] Add offline orchestration tests and opt-in live model evaluations
 - [x] Validate AI-generated parameters
 - [x] Implement natural-language simulation controls
 - [ ] Context-aware functionality depending on the active tab

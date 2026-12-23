@@ -31,7 +31,7 @@ export const fields = {
   policy:{type:"string",enum:["keep","none","Tax","Subsidy","Floor","Ceiling"]},
   value:{type:["number","null"]}
 };
-type Command = Record<keyof typeof fields,unknown>;
+export type Command = Record<keyof typeof fields,unknown>;
 export function applyCommand(sim:Simulation,c:Command):Simulation {
   exact(c,Object.keys(fields));
   if(typeof c.reset!=="boolean" || typeof c.policy!=="string" || !fields.policy.enum.includes(c.policy))
