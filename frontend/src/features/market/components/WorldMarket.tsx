@@ -1,3 +1,4 @@
+import { MarketWorkspace } from "./MarketWorkspace";
 import { MarketControls } from "./MarketControls";
 import type { WorldSimulation } from "../lib/worldSimulation";
 import { Chart, paper } from "../../charting/components/Chart";
@@ -8,13 +9,20 @@ import type { MarketObservation } from "../lib/observations";
 
 const format = (v: number) => v.toLocaleString("en-US", {maximumFractionDigits: 3});
 
+export function createWorld(row: MarketObservation, theme: WorldSimulation["display"]["theme"]): WorldSimulation {
+  return {
+    ...startWorld(row),
+    display: { theme, view: initialView, originalCurves: true, equilibriumGuides: true },
+  };
+}
+
 export function WorldMarket({state,set,theme}:{
   state?:WorldSimulation;
   set:(state:WorldSimulation)=>void;
   theme:WorldSimulation["display"]["theme"];
 }) {
   function load(row:MarketObservation) {
-    set({...startWorld(row),horizon:row===state?.row ? state.horizon : undefined,display:{theme,view:initialView,originalCurves:true,equilibriumGuides:true}});
+    set({...createWorld(row, theme), horizon:row===state?.row ? state.horizon : undefined});
   }
   const loader = <div className="real p-5 space-y-3">
     <h2 className="text-2xl">Real World Market</h2>
@@ -38,30 +46,9 @@ export function WorldMarket({state,set,theme}:{
   const update = (patch: Partial<typeof state>) => {
     set({...state,...patch,display:{...state.display,view:initialView}});
   };
-  return <main className="world">
-    <aside>
-      <details key={row.market+row.year}><summary>Load another baseline</summary>{loader}</details>
-      <MarketControls row={row} scenario={scenario} setScenario={scenario=>update({scenario})}
-        trade={trade} setTrade={trade=>update({trade})} quotaBinding={t?.quotaBinding}
-        limit={policy} setLimit={policy=>update({policy})}
-        original={original} setOriginal={show} guides={guides} setGuides={guide}
-        reset={()=>load(row)}/>
-      <section>
-        <h2>{row.market} · US {row.year}</h2>
-        <p>Baseline elasticities · Demand {row.demand} · Supply {row.supply}</p>
-      </section>
-    </aside>
-    <article>
-      <div className="p-4 border-b border-(--line)">
-        <h2>{row.market} · US {row.year}</h2>
-        {original && "Dashed baseline · Solid simulation"}
-        {valid && t && " · "+t.status+(t.quotaBinding?" · Binding quota":"")}
-        {valid && outcome && " · "+outcome.status}
-      </div>
-      {valid ? <>
-        <Chart anchor={anchor} commodity={row.unit} market={market} trade={t} unit={unit} outcome={outcome}
-          view={view} setView={setView} original={original} guides={guides}/>
-        <div className="comparison">
+  return <MarketWorkspace mode="world" details={valid &&
+        <details className="comparison">
+          <summary>Detailed comparison</summary>
           <p>Observed price ($/{row.unit}) and quantity (million {row.unit}s) anchor the model. Welfare and fiscal estimates in million USD.</p>
           <p>In this simulation, buyers pay ${format(rows[0][2])} per {row.unit} and consume {format(rows[2][2])} million {row.unit}s.
             {t && (t.imports ? " Imports cover the domestic shortfall." : t.exports ? " Producers export excess output." : " There is no international trade.")}
@@ -71,8 +58,42 @@ export function WorldMarket({state,set,theme}:{
               <td>{format(Math.abs(b-a)<0.0005?0:b-a)}</td></tr>)}</tbody>
           </table>
           <p>Loss is measured against {t?"free trade at the selected world price":"unrestricted equilibrium"} with the current shifts.</p>
+        </details>
+    } controls={<>
+      <details key={[row.market, row.year, row.demand, row.supply].join("/")}><summary>Load another baseline</summary>{loader}</details>
+      <MarketControls row={row} scenario={scenario} setScenario={scenario=>update({scenario})}
+        trade={trade} setTrade={trade=>update({trade})} quotaBinding={t?.quotaBinding}
+        limit={policy} setLimit={policy=>update({policy})}
+        original={original} setOriginal={show} guides={guides} setGuides={guide}
+        reset={()=>load(row)}/>
+      <section>
+        <h2>{row.market} · US {row.year}</h2>
+        <p>Baseline elasticities · Demand {row.demand} · Supply {row.supply}</p>
+      </section>
+    </>}>
+      <div className="marketHeading">
+        <h2>{row.market} · US {row.year}</h2>
+        {original ? "Dashed baseline · Solid simulation" : "Simulation"}
+        {valid && t && " · "+t.status+(t.quotaBinding?" · Binding quota":"")}
+        {valid && outcome && " · "+outcome.status}
+      </div>
+      {valid ? <>
+        <div className="marketNumbers" aria-label="Changes from baseline">
+          {[rows[0], rows[2], rows[6]].map(([label, base, value], index) => {
+            const delta = value - base;
+            const change = Math.abs(delta) < 0.0005
+              ? "At baseline"
+              : (delta > 0 ? "+" : "−") + (index !== 1 ? "$" : "") +
+                format(Math.abs(delta)) + (index !== 0 ? "M" : "") + " vs baseline";
+            return <div key={label}>
+              {label}
+              <b>{index !== 1 && "$"}{format(value)}{index !== 0 && "M"}</b>
+              <span>{change}</span>
+            </div>;
+          })}
         </div>
+        <Chart anchor={anchor} commodity={row.unit} market={market} trade={t} unit={unit} outcome={outcome}
+          view={view} setView={setView} original={original} guides={guides}/>
       </> : <p role="alert" className="p-5">These settings exceed the model’s range. Reduce shifts or intervention amounts, check elasticities, or reset the simulation.</p>}
-    </article>
-  </main>;
+  </MarketWorkspace>;
 }

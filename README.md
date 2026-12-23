@@ -71,7 +71,7 @@ Choose **Import**, drop or select a MarketLab JSON file, review the settings and
 
 ## Historical Market
 
-Choose a US market and reference year (2021–2023), inspect the linked USDA or EIA sources and select **Load market data**. Edit the signed elasticities to explore local approximations for wheat, corn, soybeans, gasoline or crude oil. Reset restores the estimates. The historical snapshots work offline. The model assumes the observed point clears the market, even when production differs from domestic consumption. Switching back preserves your simulation.
+The graph opens on US wheat in 2023. Choose a market or reference year (2021–2023) to update it immediately. Inspect the linked USDA or EIA sources. **Simulate this market** carries the observation and your elasticity estimates into Real World Market. Confirm before replacing an existing simulation. Edit the signed elasticities to explore local approximations for wheat, corn, soybeans, gasoline or crude oil. Reset restores the estimates. The historical snapshots work offline. The model assumes the observed point clears the market, even when production differs from domestic consumption. Switching back preserves your simulation.
 
 ## International trade
 
@@ -95,7 +95,7 @@ Turn the quota off to compare outcomes without losing the slider setting.
 
 ### Real World Market
 
-Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit.
+Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The summary shows changes in buyer price, quantity and total welfare relative to the loaded baseline. Expand **Detailed comparison** for all metrics. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit.
 
 Choose **Import** on Real World Market even before loading data. Try the [2023 wheat simulation](docs/examples/wheat-2023.json) with a 10% supply reduction. Review the settings and confirm. Reset restores the frozen calibration. Only complete MarketLab v2 exports for bundled US observations from 2021–2023 are supported here. Use Hypothetical Market for v1 files.
 

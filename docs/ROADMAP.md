@@ -62,6 +62,20 @@ The roadmap for the Marketlab application outlines the planned features and impr
   - [ ] Historical: AI analyst providing insights and analysis based on historical data
   - [ ] Real World AI: AI Economic Analyst that can simulate economic scenarios based on user input
 
+### Market workspace refinement
+
+- [x] Share the workspace layout and show loaded charts first on phones.
+- [x] Open Historical Market with an observation and carry its assumptions into Real World Market.
+- [x] Summarize price, quantity and welfare changes above the simulation with an expandable comparison.
+- [ ] Standardize typography, spacing, numerical precision, graph legends, zoom controls and empty states across themes.
+- [ ] Group shifts, elasticity, policy and display controls. Simplify the policy selector and make advanced controls collapsible.
+- [ ] Give Market Insights a visible home. Explain what changed, why and who benefits using solver results.
+- [ ] Clarify each mode’s purpose, observed versus estimated values and signed versus absolute demand elasticity. Make sources and assumptions expandable.
+- [ ] Highlight active policies and modified assumptions. Distinguish restoring the baseline from resetting the graph.
+- [ ] Refine mobile navigation, collapsible controls, comparison tables and touch targets. Verify phone, tablet and desktop layouts from 360px to 1440px.
+- [ ] Audit both themes for contrast, keyboard focus, screen reader announcements, non-color cues and reduced motion.
+- [ ] Regression-test import, export and model results. Update the style guide and repeat the design critique.
+
 **Phase 6: Deployment and Maintenance**
 
 - [ ] Upload code to github

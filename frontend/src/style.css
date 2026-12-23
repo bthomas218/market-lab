@@ -769,9 +769,9 @@ strong {
 .topbar nav button[aria-pressed=true] { border-color:white; font-weight:700 }
 .real label { display:flex; font-weight:600; }
 .real label:has(select) { flex-direction:column; gap:5px }
-.real select,.real input,.stage button { background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-weight:400; }
+.real select,.real input,.plotFooter button { background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-weight:400; }
 .real input { width:48%;font-family:JetBrains,monospace }
-.real a,.real aside div button { color:var(--blue);text-decoration:underline }
+.real a,.real aside div button:not(.loadMarket) { color:var(--blue);text-decoration:underline }
 .real a { display:block }
 .real p { font-size:14px;color:var(--muted) }
 .stage { display:flex; flex-direction:column;position:relative;min-width:0;padding:clamp(14px,2vw,36px) }
@@ -799,20 +799,19 @@ strong {
 .world summary { cursor:pointer; padding:16px 20px; color:var(--blue); font-weight:600 }
 .world article { min-height:0; overflow:auto }
 .world .canvas { min-height:330px }
-.comparison { padding:12px 20px; border-top:1px solid var(--line); overflow:auto; max-height:34vh; flex-shrink:0; font-size:13px }
+.comparison { padding:0 20px; border-top:1px solid var(--line); overflow:auto; max-height:34vh; flex-shrink:0; font-size:13px }
 .comparison p { color:var(--muted); margin:4px 0 }
 .comparison table { width:100%; font-variant-numeric:tabular-nums; text-align:right }
 .comparison :is(th,td) { padding:5px; border-bottom:1px solid var(--line) }
 .comparison th:first-child { text-align:left }
-.comparison thead { position:sticky; top:-12px; background:var(--panel) }
+.comparison thead { position:sticky; top:0; background:var(--panel) }
 @media(max-width:1100px){
   .topbar > div > button {font-size:0;gap:0;padding:4px}
   .topbar > div > button svg {width:20px}
   .topbar nav { gap:10px; font-size:13px; margin-left:0 }
 }
 @media(max-width:860px){
-  .world article { position:static; height:auto; order:0 }
-  .comparison { max-height:none; padding:10px; font-size:12px }
+  .comparison { max-height:none; padding:0 10px; font-size:12px }
   .topbar { height:94px; padding-bottom:38px; position:relative }
   .topbar nav { position:absolute;bottom:0;left:5px;right:5px;justify-content:space-around;font-size:clamp(11px,3vw,14px) }
 }
@@ -837,3 +836,57 @@ strong {
 @media(min-width:1300px){body:has(.tutor) main {margin-right:350px}}
 @media(max-width:1299px){.tutor {box-shadow:var(--shadow)}}
 @media(max-width:900px){.tutor {top:94px}}
+
+.workspace {
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: clamp(355px, 28vw, 414px) minmax(0, 1fr);
+}
+.workspace > aside { grid-row: span 2 }
+.marketHeading, .marketNumbers, .plotFooter {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 20px;
+}
+.marketHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.marketHeading h2 { color: var(--ink) }
+.marketNumbers {
+  display: flex;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding-inline: 0;
+}
+.marketNumbers > div { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.marketNumbers > div + div { border-left: 1px solid var(--line) }
+.marketNumbers b { display: block; font: 600 clamp(15px,1.45vw,21px) JetBrains,monospace }
+.marketNumbers span { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums }
+.plotFooter { border-top: 1px solid var(--line) }
+.world .comparison summary { padding-inline: 0 }
+@media (max-width:860px) {
+  .workspace article { overflow: auto }
+  .workspace.world .canvas { min-height: 220px }
+  .workspace.real article, .workspace.world article { height: clamp(380px,52dvh,540px) }
+  .marketHeading, .plotFooter { padding: 7px 12px }
+  .marketHeading h2 { font-size: 16px }
+  .real .marketHeading p { font-size: 12px }
+  .marketNumbers { font-size: 12px; padding-block: 8px }
+  .marketNumbers b { font-size: clamp(12px,3.3vw,16px) }
+  .marketNumbers span { font-size: 11px }
+  .real .plotFooter p { font-size: 11px }
+  .plotFooter button { padding: 6px }
+  .comparison { order: -1; border-bottom: 1px solid var(--line) }
+}
+@media (max-height: 560px) {
+  .workspace article { position: static }
+}
+@media (max-width: 600px) {
+  .historicalPlot > g { font-size: 23px }
+  .historicalPlot > g > g:nth-child(4n + 3) text:last-child:not(:first-child) { display: none }
+  .historicalPlot > g > g > text:first-child { font-size: 19px }
+}

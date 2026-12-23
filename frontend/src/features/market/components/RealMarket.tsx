@@ -1,3 +1,4 @@
+import { MarketWorkspace } from "./MarketWorkspace";
 import { useState } from "react";
 import { paper } from "../../charting/components/Chart";
 import { solve, defaults } from "../lib/market";
@@ -10,23 +11,23 @@ import {
   type MarketObservation,
 } from "../lib/observations";
 
-export function MarketLoader({loaded, load, live = false}: {
+export function MarketLoader({loaded, load, simulate}: {
   loaded?: MarketObservation;
   load: (row: MarketObservation) => void;
-  live?: boolean;
+  simulate?: (row: MarketObservation) => void;
 }) {
-  const [market, setMarket] = useState<Commodity>("Wheat");
-  const [year, setYear] = useState(2023);
+  const [market, setMarket] = useState<Commodity>(loaded?.market ?? "Wheat");
+  const [year, setYear] = useState(loaded?.year ?? 2023);
 
   const o = lookup(market, year);
-  const [inputs, setInputs] = useState(["-0.3", "0.4"]);
+  const [inputs, setInputs] = useState([String(loaded?.demand ?? -0.3), String(loaded?.supply ?? 0.4)]);
   const [d, s] = inputs.map(Number);
   const valid = validEstimates(d, s);
   function edit(next: string[]) {
     setInputs(next);
     const [demand, supply] = next.map(Number);
     if (
-      live && loaded &&
+      simulate && loaded &&
       loaded.market === market &&
       loaded.year === year &&
       validEstimates(demand, supply)
@@ -35,6 +36,7 @@ export function MarketLoader({loaded, load, live = false}: {
     }
   }
   function reset(row = o) {
+    if (row && simulate) load(row);
     if (row && loaded?.market === row.market && loaded.year === row.year)
       setInputs([String(loaded.demand), String(loaded.supply)]);
     else if (row) setInputs([String(row.demand), String(row.supply)]);
@@ -81,6 +83,13 @@ export function MarketLoader({loaded, load, live = false}: {
           <p role="alert">No verified observation for this selection.</p>
         ) : (
           <>
+            <button
+              className="loadMarket w-full bg-[#2465cf] text-white justify-center font-semibold py-3 rounded-md hover:bg-blue-800"
+              disabled={!valid}
+              onClick={() => (simulate ?? load)({ ...o, demand: d, supply: s })}
+            >
+              {simulate ? "Simulate this market →" : "Load market data"}
+            </button>
             <div className="border-t border-(--line) pt-4 space-y-2">
               <h2>Data sources</h2>
               <a href={o.priceUrl} target="_blank" rel="noreferrer">
@@ -125,46 +134,23 @@ export function MarketLoader({loaded, load, live = false}: {
                 </a>
               </p>
             </div>
-            <button
-              className="w-full bg-[#2465cf] text-white justify-center font-semibold py-3 rounded-md hover:bg-blue-800"
-              disabled={!valid}
-              onClick={() => load({ ...o, demand: d, supply: s })}
-            >
-              Load market data
-            </button>
           </>
         )}
     </>
   );
 }
 
-export function RealMarket() {
-  const [loaded, load] = useState<MarketObservation>();
+export function RealMarket({ simulate }: { simulate: (row: MarketObservation) => void }) {
+  const [loaded, load] = useState(() => lookup("Wheat", 2023)!);
   return (
-    <main className="real">
-      <aside className="p-6 space-y-4">
-        <h2 className="text-2xl">Historical Market</h2>
-        <MarketLoader loaded={loaded} load={load} live />
-      </aside>
-      <div className="stage">
-        {loaded ? (
-          <Plot key={loaded.market + loaded.year} row={loaded} />
-        ) : (
-          <>
-            <svg className="absolute inset-0 w-full h-full" aria-hidden>
-              {paper}
-            </svg>
-            <div className="relative m-auto text-center bg-(--paper) p-5">
-              <h2 className="justify-center">Explore a historical market</h2>
-              <p>
-                Choose a market and year, then load market data to see the
-                curves.
-              </p>
-            </div>
-          </>
-        )}
+    <MarketWorkspace mode="real" controls={
+      <div className="p-5 space-y-4">
+        <h2>Historical Market</h2>
+        <MarketLoader loaded={loaded} load={load} simulate={simulate} />
       </div>
-    </main>
+    }>
+      <Plot key={loaded.market + loaded.year} row={loaded} />
+    </MarketWorkspace>
   );
 }
 
@@ -186,20 +172,20 @@ function Plot({ row: o }: { row: MarketObservation }) {
   const qty = (x: number) => o.quantity + qh * (x / 400 - 1);
   return (
     <>
-      <h2 className="text-2xl">
-        {o.market} · {o.country} · {o.year}
-      </h2>
-      <p>{o.period}</p>
-      <div className="flex flex-wrap gap-x-5 mt-4 font-semibold">
+      <div className="marketHeading">
+        <h2>{o.market} · {o.country} · {o.year}</h2>
+        <p>{o.period}</p>
+      </div>
+      <div className="marketNumbers">
+        <div>Observed price<b>${fmt(o.price)} / {o.unit}</b></div>
+        <div>Observed quantity<b>{fmt(o.quantity)} million {o.unit}s</b></div>
+      </div>
+      <div className="flex justify-center gap-5 pt-2 text-sm font-semibold">
         <span style={{ color: "var(--green)" }}>━ Supply ({o.supply})</span>
         <span style={{ color: "var(--red)" }}>━ Demand ({o.demand})</span>
-        <span>
-          ● Observed · ${fmt(o.price)} / {o.unit} · {fmt(o.quantity)} million{" "}
-          {o.unit}s
-        </span>
       </div>
       <svg
-        className="w-full flex-1 min-h-0"
+        className="historicalPlot w-full flex-1 min-h-0"
         viewBox="0 0 960 610"
         aria-label="Approximate supply and demand curves"
       >
@@ -246,7 +232,7 @@ function Plot({ row: o }: { row: MarketObservation }) {
                 {fmt(price(i * 62.5))}
               </text>
               {i % 2 === 0 && (
-                <text x={112 + i * 100} y="552">
+                <text x={112 + i * 100} y="552" textAnchor={i === 0 ? "start" : i === 8 ? "end" : "middle"}>
                   {fmt(qty(i * 100))}
                 </text>
               )}
@@ -260,7 +246,7 @@ function Plot({ row: o }: { row: MarketObservation }) {
           </text>
         </g>
       </svg>
-      <div className="flex justify-between items-center gap-3">
+      <div className="plotFooter flex justify-between items-center gap-3">
         <p>
           {cursor ||
             "Approximate curves assume the observed point is equilibrium. One observation cannot identify both curves."}

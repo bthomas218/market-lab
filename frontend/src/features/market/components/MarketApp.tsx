@@ -1,3 +1,4 @@
+import { MarketWorkspace } from "./MarketWorkspace";
 import { Tutor } from "../../copilot/components/Tutor";
 import { RealMarket } from "./RealMarket";
 import { Activity, useEffect, useRef, useState } from "react";
@@ -19,7 +20,7 @@ import {initialView,type Simulation} from "../lib/simulation";
 import {FileDialogs} from "./FileDialogs";
 import { Icon } from "../../../components/Icon";
 import { MarketControls } from "./MarketControls";
-import { WorldMarket } from "./WorldMarket";
+import { WorldMarket, createWorld } from "./WorldMarket";
 import type { WorldSimulation } from "../lib/worldSimulation";
 const tabs = ["Hypothetical Market", "Historical Market", "Real World Market"];
 function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:React.ReactNode;real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
@@ -191,10 +192,14 @@ export function MarketApp() {
     <>
       <Header toggle={()=>setOpen(!open)} files={files} real={real} setReal={setReal} restore={restore} sim={sim} />
       <Tutor active={real===0} open={open} close={()=>setOpen(false)} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
-      <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket/></Activity>
+      <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket simulate={row => {
+        if (world && !window.confirm("Replace the current Real World simulation with this market?")) return;
+        setWorld(createWorld(row, theme));
+        setReal(2);
+        window.scrollTo(0, 0);
+      }}/></Activity>
       <Activity mode={real === 2 ? "visible" : "hidden"}><WorldMarket state={world} set={setWorld} theme={theme}/></Activity>
-      {real === 0 && <main>
-        <aside>
+      {real === 0 && <MarketWorkspace mode="hypothetical" controls={<>
           <MarketControls scenario={scenario} setScenario={setScenario}
             trade={trade} setTrade={setTrade} quotaBinding={t?.quotaBinding}
             limit={limit} setLimit={setLimit} original={original} setOriginal={setOriginal}
@@ -226,8 +231,7 @@ export function MarketApp() {
               <p>{explain(scenario, market)}</p>
             )}
           </section>
-        </aside>
-        <article>
+        </>}>
           {t ? <>
             <div className="results tradeResults" aria-live="polite">
               <span>Domestic price<strong>${t.domesticPrice.toFixed(2)}</strong></span>
@@ -283,8 +287,7 @@ export function MarketApp() {
             original={original}
             guides={guides}
           />
-        </article>
-      </main>}
+        </MarketWorkspace>}
     </>
   );
 }
