@@ -4,7 +4,7 @@ Vite builds a static React and TypeScript app. Tailwind CSS and theme variables 
 
 ## Model
 
-`src/features/market/lib/market.ts` exposes a pure solver independent of React. For price P, shifts D and S in quantity units and positive elasticity magnitudes Ed and Es, the lines are
+`shared/market.ts` exposes a pure solver independent of React. For price P, shifts D and S in quantity units and positive elasticity magnitudes Ed and Es, the lines are
 
 - Qd(P) = 60 + D − 3 Ed (P − 20)
 - Qs(P) = 60 + S + 3 Es (P − 20)
@@ -15,9 +15,9 @@ Elasticities are calibrated at the unshifted point (60, $20). The slope multipli
 
 ## Rendering and extensions
 
-`src/features/market/components/MarketApp.tsx` updates the scenario on each range input event. The solver computes the intersection directly. `src/features/charting/components/Chart.tsx` draws clipped SVG lines from their endpoints, with a default view of 0–120 units and $0–40. Zoom changes the domain explicitly and slider input keeps it fixed. The graph uses a static SVG grid with five subdivisions per major interval. Pointer coordinates stay local to the chart. No network requests, sampled datasets or animation delays are needed for graph updates.
+`frontend/src/features/market/components/MarketApp.tsx` updates the scenario on each range input event. The solver computes the intersection directly. `frontend/src/features/charting/components/Chart.tsx` draws clipped SVG lines from their endpoints, with a default view of 0–120 units and $0–40. Zoom changes the domain explicitly and slider input keeps it fixed. The graph uses a static SVG grid with five subdivisions per major interval. Pointer coordinates stay local to the chart. No network requests, sampled datasets or animation delays are needed for graph updates.
 
-For taxes, subsidies and tariffs, extend the solver with policy inputs and separate buyer and seller prices. Validate generated scenarios against the supported input ranges before passing them to the same solver. Add model cases in `tests/market.test.ts`.
+Taxes, subsidies and tariffs use policy inputs and separate buyer and seller prices. Validate generated scenarios against the supported input ranges before passing them to the same solver. Add model cases in `frontend/tests/market.test.ts`.
 
 ## Price controls
 
@@ -76,7 +76,7 @@ JSON null or an empty CSV field. Slider elasticities remain positive magnitudes.
 
 ## Historical Market
 
-A separate screen loads validated US snapshots from src/features/market/lib/observations.ts. Each preset indexes prices and quantities by year starting in 2021. USDA Crop Production 2023 Summary (pages 10, 24 and 51) reports thousands of bushels. Crop Values summaries (page 8) give marketing year prices. EIA annual quantities are thousands of barrels. Multiply gasoline by 42 gallons per barrel and divide all quantities by 1,000 to display millions. Prices are nominal USD.
+A separate screen loads validated US snapshots from frontend/src/features/market/lib/observations.ts. Each preset indexes prices and quantities by year starting in 2021. USDA Crop Production 2023 Summary (pages 10, 24 and 51) reports thousands of bushels. Crop Values summaries (page 8) give marketing year prices. EIA annual quantities are thousands of barrels. Multiply gasoline by 42 gallons per barrel and divide all quantities by 1,000 to display millions. Prices are nominal USD.
 
 The optional second argument to solve supplies the observed anchor. Zero shifts and the absolute values of signed elasticity inputs give slopes of magnitude |E|Q/P. The screen shares SVG graph paper and uses local axes centered on the anchor. Estimates apply only at that point. Crop defaults and gasoline supply are illustrative. Energy research estimates are proxies across years. The snapshot catalog is independent of simulation file formats.
 
@@ -111,7 +111,7 @@ reference. Government interventions include trade flows and prices in open mode.
 
 ## Real World Market
 
-The historical loader supplies a snapshot to startWorld in src/features/market/lib/world.ts. Its fixed closed-economy reference uses observed price and quantity with the selected elasticity magnitudes. Curves and welfare are model estimates. Percentage shifts translate to absolute quantities before solving. simulateWorld compares actual policy or trade outcomes with the reference, using the existing welfare benchmarks. The chart accepts an optional anchor and commodity unit for scaling. Tab state lasts for the browser session until reload.
+The historical loader supplies a snapshot to startWorld in frontend/src/features/market/lib/world.ts. Its fixed closed-economy reference uses observed price and quantity with the selected elasticity magnitudes. Curves and welfare are model estimates. Percentage shifts translate to absolute quantities before solving. simulateWorld compares actual policy or trade outcomes with the reference, using the existing welfare benchmarks. The chart accepts an optional anchor and commodity unit for scaling. Tab state lasts for the browser session until reload.
 
 Both simulation tabs render MarketControls. Each tab owns its simulation and reset behavior. Passing a historical observation scales shifts, policy amounts and trade controls to that baseline.
 
@@ -136,3 +136,9 @@ Graph exports sample 121 evenly spaced quantities plus exact baseline, equilibri
 and relevant intervention endpoints. Optional comparison rows contain baseline,
 simulated value, absolute difference and units. Sources and assumptions are
 independently selectable in CSV. PNG uses the active chart.
+
+## Workspace boundaries
+
+The root npm workspace runs Vite in frontend/ and Hono via Wrangler in worker/. Vite proxies /api to localhost port 8787 for development and preview. Production requires routing /api to the worker on the frontend origin. Both applications import pure TypeScript from shared/. Market library re-exports preserve existing imports.
+
+The Hypothetical tutor sends a snapshot on submission. The worker validates it and computes outcomes independently. React validates the returned command again before updating economic state. Graph interaction and other tabs work offline once loaded. See [Copilot](COPILOT.md).

@@ -1,0 +1,17 @@
+{
+  "name": "worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "wrangler types && tsc --noEmit && wrangler deploy --dry-run",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "hono": "^4"
+  },
+  "devDependencies": {
+    "wrangler": "^4",
+    "typescript": "^6"
+  }
+}

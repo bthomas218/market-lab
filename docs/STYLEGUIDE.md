@@ -34,3 +34,7 @@ Use header icons with accessible names at compact widths. Center native dialogs
 on a dim backdrop. Use segmented format buttons, labeled checkboxes, a graph
 preview with pixel dimensions for PNG, and a blue primary download or import
 action. Keep cancellation visible and show validation errors inside the dialog.
+
+### Economics Tutor
+
+Dock the 350px panel to the right on wide screens. Below 1300px use an overlay capped at viewport width. Use panel and paper theme variables, blue actions, and labeled plain-text conversation turns. Keep the composer visible while history scrolls. Show pending and retry states in the conversation and place Undo beside the relevant change.

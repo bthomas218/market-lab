@@ -7,7 +7,7 @@ import { startWorld, simulateWorld } from "../src/features/market/lib/world.ts";
 import { parseWorld } from "../src/features/market/lib/worldSimulation.ts";
 import { worldSnapshot, worldArchive, worldCategories } from "../src/features/market/lib/worldExport.ts";
 
-const example = readFileSync("docs/examples/wheat-2023.json","utf8");
+const example = readFileSync("../docs/examples/wheat-2023.json","utf8");
 const all = Object.keys(worldCategories);
 for (const row of observations) test("v2 round trip "+row.market+row.year,()=>{
   const state = {...startWorld(row),display:parseWorld(example).display};

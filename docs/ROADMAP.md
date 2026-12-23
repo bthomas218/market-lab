@@ -18,13 +18,6 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement consumer and producer surplus calculations
 - [x] Add CSV, PNG and JSON exports and JSON simulation import
 
-### Acceptance Criteria
-
-- All features implemented in each phase should meet the specified requirements.
-- The application should pass all automated tests.
-- The user interface should be consistent with the style guide.
-- Documentation should be updated to reflect any changes in functionality.
-
 **Phase 3: International Trade**
 
 - [x] Closed and Open economy modes
@@ -47,26 +40,19 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Enable international trade controls
 - [x] Export data sources and modeling assumptions
 
-### Acceptance Criteria
-
-- All features implemented in Phase 3 should meet the specified requirements.
-- The application should pass all automated tests.
-- The user interface should be consistent with the style guide.
-- Documentation should be updated to reflect any changes in functionality.
-- Controls work and graph renders accordingly
-- The application should handle edge cases gracefully and provide meaningful error messages.
-- Real-world economic data integration should be accurate and reliable.
-
 **Phase 5: AI Integration**
 
-- [ ] Integrate an LLM API
-- [ ] Implement AI analyst sidebar
-- [ ] Provide AI with current simulation context
-- [ ] Implement structured simulation commands
-- [ ] Validate AI-generated parameters
-- [ ] Implement natural-language simulation controls
-- [ ] Context aware functionallity depending on the active tab
-  - [ ] Hypothetical: AI tutor explaining economic concepts and providing guidance on using the simulation
+- [x] Split frontend and Hono worker workspaces with shared solver and validation
+- [x] Add Cloudflare secrets and rate limiting
+
+- [x] Integrate an LLM API
+- [x] Implement AI analyst sidebar
+- [x] Provide AI with current simulation context
+- [x] Implement structured simulation commands
+- [x] Validate AI-generated parameters
+- [x] Implement natural-language simulation controls
+- [ ] Context-aware functionality depending on the active tab
+  - [x] Hypothetical: AI tutor explaining economic concepts and providing guidance on using the simulation
   - [ ] Historical: AI analyst providing insights and analysis based on historical data
   - [ ] Real World AI: AI Economic Analyst that can simulate economic scenarios based on user input
 

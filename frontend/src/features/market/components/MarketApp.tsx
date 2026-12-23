@@ -1,3 +1,4 @@
+import { Tutor } from "../../copilot/components/Tutor";
 import { RealMarket } from "./RealMarket";
 import { Activity, useEffect, useRef, useState } from "react";
 import { Chart } from "../../charting/components/Chart";
@@ -21,7 +22,7 @@ import { MarketControls } from "./MarketControls";
 import { WorldMarket } from "./WorldMarket";
 import type { WorldSimulation } from "../lib/worldSimulation";
 const tabs = ["Hypothetical Market", "Historical Market", "Real World Market"];
-function Header({real,setReal,sim,restore,files}:{files:React.ReactNode;real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
+function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:React.ReactNode;real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
   const dark=sim.display.theme==="dark";
   const guide = useRef<HTMLDialogElement>(null);
 
@@ -47,6 +48,7 @@ function Header({real,setReal,sim,restore,files}:{files:React.ReactNode;real:num
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           {files}
+          {!real && <button className="tutorToggle" onClick={toggle}>Tutor</button>}
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
@@ -157,6 +159,7 @@ function Results({ outcome: o }: { outcome: Outcome }) {
 }
 
 export function MarketApp() {
+  const [open,setOpen]=useState(false);
   const [real,setReal]=useState(0);
   const [scenario, setScenario] = useState(defaults);
   const [original, setOriginal] = useState(true);
@@ -186,7 +189,8 @@ export function MarketApp() {
     restoreWorld={value=>{setWorld(value);setTheme(value.display.theme)}}/>;
   return (
     <>
-      <Header files={files} real={real} setReal={setReal} restore={restore} sim={sim} />
+      <Header toggle={()=>setOpen(!open)} files={files} real={real} setReal={setReal} restore={restore} sim={sim} />
+      <Tutor active={real===0} open={open} close={()=>setOpen(false)} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
       <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket/></Activity>
       <Activity mode={real === 2 ? "visible" : "hidden"}><WorldMarket state={world} set={setWorld} theme={theme}/></Activity>
       {real === 0 && <main>

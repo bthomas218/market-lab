@@ -1,0 +1,23 @@
+# Economics Tutor
+
+Open Tutor on Hypothetical Market. Ask about the current graph or try “Show a $10 tax with inelastic demand and elastic supply.” Scenarios apply immediately. Undo restores the preceding economic controls until another edit. Clear removes chat and Undo history. Switching tabs cancels pending work.
+
+## Local setup
+
+Run npm ci at the repository root. Copy worker/.dev.vars.example to worker/.dev.vars and set OPENAI_API_KEY. Run npm run dev. Open localhost:5173 or use localhost:4173 for preview after building. Both proxy /api to Wrangler on 8787. GET /api/health checks the worker independently of provider access.
+
+For deployment, configure OPENAI_API_KEY with `npx wrangler secret put OPENAI_API_KEY` in worker/. Set ALLOWED_ORIGIN to the exact frontend origin in wrangler.jsonc. Route /api/* on that origin to the worker. OPENAI_MODEL defaults to gpt-5.4-mini. Never use a VITE_ secret.
+
+## Contract
+
+POST /api/tutor accepts JSON containing message (up to 2000 characters), history (up to ten user or assistant turns) and sim (the current Hypothetical settings and display). The body limit is 32 KiB. Responses contain type and text. Only simulation includes a command. Other types are answer, clarification and refusal.
+
+Commands use absolute values. Reset starts with default economic settings. Null fields leave those settings alone. Elasticity ticks equal 30 times the reference magnitude. Policy uses keep, none or a supported intervention and its dollar value. See shared/copilot.ts for the complete contract. The worker computes outcomes and requests a second explanation for scenario changes. Invalid commands cannot update controls.
+
+## Limits and privacy
+
+Chat lives in browser memory. The worker sends recent messages, settings and calculated results to OpenAI with store disabled. Provider retention policies still apply. Avoid sensitive information. Each turn can cost up to two provider calls. No API key is needed for npm test.
+
+The Cloudflare binding limits clients to approximately ten tutor requests per IP per minute per location. Shared networks may hit this limit together. Origin checks do not authenticate clients. Configure provider spending controls before public release. Scope prompts and injection filters can miss attacks. The model has no general-purpose tools. Only validated economic settings can change.
+
+HTTP 400, 403, 413 and 415 indicate invalid requests, blocked origins, excess size and unsupported content types. Retry 429 after a minute. Check provider availability for 502 and worker secrets for 503.

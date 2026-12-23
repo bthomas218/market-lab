@@ -11,11 +11,12 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally http://localhost:5173). No Python environment, API key or backend is needed.
+Open the local URL printed by Vite (normally http://localhost:5173). The simulator runs without credentials. For the optional Hypothetical **Tutor**, copy `worker/.dev.vars.example` to `worker/.dev.vars`, set `OPENAI_API_KEY`, and restart. OpenAI usage can incur charges. See [Tutor setup and privacy](docs/COPILOT.md).
 
-- `npm test` runs the economic model tests using Node's test runner.
-- `npm run build` checks TypeScript and creates a production build in `dist/`.
-- `npm run preview` serves the built app locally.
+- `npm test` runs frontend and worker tests using Node's test runner.
+- `npm run build` checks TypeScript and creates a production build in `frontend/dist/` and dry-runs the worker build.
+- `npm run preview` serves the built app with the local worker.
+- `npm run dev:frontend` and `npm run dev:worker` start individual workspaces.
 
 ## Try a scenario
 
@@ -102,7 +103,10 @@ After loading a valid simulation, **Export** offers PNG, JSON and CSV. JSON alwa
 
 ### Source layout
 
-- `src/main.tsx` mounts the app and loads global styles.
-- `src/components/` contains shared UI.
-- `src/features/charting/` groups SVG components and graph export utilities.
-- `src/features/market/` groups market screens and controls in `components/` and the solver, observations, simulation state and data exports in `lib/`.
+- `frontend/src/main.tsx` mounts the app and loads global styles.
+- `frontend/src/components/` contains shared UI.
+- `frontend/src/features/charting/` groups SVG components and graph export utilities.
+- `frontend/src/features/market/` groups market screens and controls in `components/` and observations, simulation state and data exports in `lib/`.
+- `frontend/src/features/copilot/` contains the tutor sidebar and request lifecycle.
+- `shared/` holds the solver, simulation parser, and tutor contract.
+- `worker/` handles validation, rate limits and OpenAI requests.

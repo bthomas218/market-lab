@@ -5,24 +5,16 @@
   "engines": {
     "node": ">=24"
   },
+  "workspaces": [
+    "frontend",
+    "worker"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "node --test tests/*.test.ts"
-  },
-  "dependencies": {
-    "fflate": "^0.8.4",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.2",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6",
-    "tailwindcss": "^4.3.2",
-    "typescript": "^6",
-    "vite": "^8"
+    "dev": "node dev.js",
+    "preview": "node dev.js preview",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:worker": "npm run dev -w worker",
+    "build": "npm run build --workspaces",
+    "test": "npm test --workspaces"
   }
 }

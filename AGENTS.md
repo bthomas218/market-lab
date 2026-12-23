@@ -5,7 +5,8 @@ This document outlines instructions for working on the project for AI agents.
 ## Technology Stack
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS and native SVG
-- **Economic model:** Client-side TypeScript in `src/features/market/lib/market.ts`
+- **Economic model:** Shared pure TypeScript in `shared/market.ts`
+- **Backend:** Hono on Cloudflare Workers with Wrangler and native fetch
 - **Version Control:** Git
 
 ## Guidelines
@@ -20,12 +21,12 @@ This document outlines instructions for working on the project for AI agents.
 
 Run the following commands to verify the project before calling anything done successfully.
 
-- `npm run build` to ensure the project compiles successfully.d
+- `npm run build` to ensure the project compiles successfully.
 - `npm test` to run the test suite and verify that all tests pass.
 
 ## Directory Structure
 
-- `src/` - Contains the source code for the application.
+- `frontend/src/` - Contains the source code for the application.
   - `components/` - Shared React components used throughout the application.
   - `features/` - Feature-specific components and logic.
     - `charting/` - Components and logic related to charting and data visualization.
@@ -34,3 +35,13 @@ Run the following commands to verify the project before calling anything done su
     - `market/`
       - `components/` - Market-specific React components
       - `lib/` - Market-specific utility functions and logic.
+    - `copilot/` - Components and logic related to the AI copilot feature.
+      - `components/` - Copilot-specific React components
+      - `tools/` - schema definitions and action mappers for the AI copilot feature.
+      - `hooks/` - React hooks for the AI copilot feature. (useSimulationCopilot)
+      - `api/` - Same-origin requests to the worker
+- `frontend/tests/` - Model and application regression tests.
+- `worker/` - Hono API with routes, middleware, services and prompts under `src/`, Wrangler config and worker tests.
+- `shared/` - Pure solver, simulation parsing, command validation and API types.
+
+Use npm workspaces and the single root lockfile. Run verification from the root. Keep provider credentials and calls exclusively in the worker. Validate commands in both environments. Mock provider calls in tests. See [Copilot](docs/COPILOT.md).

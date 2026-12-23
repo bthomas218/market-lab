@@ -823,3 +823,17 @@ strong {
   .world .xtick:not([hidden]):nth-child(4n+1) { display:none }
   .world .quantityAxis { left:42%; font-size:12px }
 }
+
+.topbar > div > button.tutorToggle {font-size:14px;font-weight:700}
+.tutor {
+  position:fixed;right:0;bottom:0;top:56px;width:min(350px,100vw);
+  z-index:20;background:var(--panel);border-left:1px solid var(--line);
+  padding:16px;display:flex;flex-direction:column;gap:18px;
+}
+.tutor button {color:var(--blue);font-weight:600;padding:5px 0}
+.tutor button:disabled {opacity:.55}
+.tutor textarea {background:var(--paper);width:100%;border:1px solid var(--line);padding:10px;border-radius:6px}
+.tutor small {color:var(--muted)}
+@media(min-width:1300px){body:has(.tutor) main {margin-right:350px}}
+@media(max-width:1299px){.tutor {box-shadow:var(--shadow)}}
+@media(max-width:900px){.tutor {top:94px}}
