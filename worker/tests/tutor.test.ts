@@ -53,3 +53,7 @@ test("route refuses unrelated requests without a second call",async t=>{
   assert.equal((await response.json()).type,"refusal");
   assert.equal(mock.mock.callCount(),1);
 });
+test("reject unknown and inactive last parameters",async()=>{
+  for(const lastParameter of ["secret","Tax",null,{}])
+    assert.equal((await request({lastParameter})).status,400);
+});

@@ -1,5 +1,6 @@
 import {exact,fields,type Command} from "../../../shared/copilot.ts";
 import {intents,type Plan} from "./plan.ts";
+import {targets} from "./extract.ts";
 import {intentHints} from "./intent.ts";
 
 export function validatePlan(raw:unknown,message:string,corrected=false){
@@ -23,14 +24,23 @@ export function validatePlan(raw:unknown,message:string,corrected=false){
   exact(c,Object.keys(fields));
   if(c.open!==null && typeof c.open!=="boolean" || c.quotaEnabled!==null && typeof c.quotaEnabled!=="boolean")
     throw Error("Invalid trade flags");
-  if(c.quota!==null && c.quotaEnabled===false) throw Error("Inconsistent quota");
   if(c.tariff!==null){
     exact(c.tariff,["type","amount"]);
     if(c.tariff.type!=="specific"||typeof c.tariff.amount!=="number") throw Error("Invalid tariff");
   }
   const command:Command={...c,tariff:c.tariff?.amount??null};
-  if(c.quota!==null && c.quotaEnabled===null) command.quotaEnabled=true;
-  if(c.tariff?.amount || command.quotaEnabled || c.worldPrice!==null){
+  const requested=targets(message);
+  for(const key of ["demandTicks","supplyTicks","quota"] as const){
+    const expected=requested[key];
+    if(expected===undefined)continue;
+    if(command[key]!==null && command[key]!==expected)throw Error("Check requested "+key);
+    command[key]=expected;
+  }
+  if(command.quota!==null){
+    if(command.quotaEnabled===false)throw Error("Inconsistent quota");
+    command.quotaEnabled=true;
+  }
+  if((c.tariff && !/\b(remove|eliminate|abolish)\b/i.test(message)) || c.tariff?.amount || command.quotaEnabled || c.worldPrice!==null){
     if(c.open===false) throw Error("Conflicting trade settings");
     command.open=true;
   }
@@ -41,5 +51,6 @@ export function validatePlan(raw:unknown,message:string,corrected=false){
   }
   if(!c.reset && Object.entries(command).every(([k,v])=>k==="reset"||v===null||v==="keep"))
     throw Error("Missing command");
-  return {plan:p,command};
+  const normalized={...command,tariff:c.tariff};
+  return {plan:{...p,simulation:{...p.simulation,command:normalized}},command};
 }

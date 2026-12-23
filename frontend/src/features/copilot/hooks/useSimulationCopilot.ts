@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState} from "react";
-import {applyCommand,type Line} from "../../../../../shared/copilot";
+import {lastParameter,applyCommand,type Line} from "../../../../../shared/copilot";
 import type {Simulation} from "../../market/lib/simulation";
 import {ask} from "../api/tutor";
 import {changes} from "../tools/changes";
@@ -46,8 +46,10 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
     setLines([...history,{role:"user",content:message}]);
     try{
       const recent=history.slice(-10).map(line=>({...line,content:line.content.slice(0,4000)}));
-      while(recent.length && new Blob([JSON.stringify({message,sim,history:recent})]).size>32768) recent.shift();
-      const reply=await ask({message,history:recent,sim},controller.signal);
+      const parameter=undo?.after===key?lastParameter(undo.before,sim):undefined;
+      const question={message,sim,history:recent,lastParameter:parameter};
+      while(recent.length && new Blob([JSON.stringify(question)]).size>32768) recent.shift();
+      const reply=await ask(question,controller.signal);
       if(controller.signal.aborted)return;
       const content=reply.text;
       if(reply.type==="simulation"){

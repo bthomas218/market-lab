@@ -1,4 +1,5 @@
 import type {Question,Reply} from "../../../shared/copilot.ts";
+import {localPlan,targets} from "./extract.ts";
 import {model_assumptions} from "../../../shared/assumptions.ts";
 import {client,type Usage} from "../services/openai.ts";
 import {planner} from "../prompts/planner.ts";
@@ -8,13 +9,15 @@ import {validatePlan} from "./validatePlan.ts";
 import {execute} from "./execute.ts";
 import {explain} from "./explain.ts";
 
-export type Trace=Usage & {plan?:Plan;corrected?:boolean;fallback?:boolean;run?:ReturnType<typeof execute>};
+export type Trace=Usage & {local?:boolean;discarded?:unknown;validationErrors?:string[];plan?:Plan;corrected?:boolean;fallback?:boolean;run?:ReturnType<typeof execute>};
 export async function tutor(q:Question,key:string,model:string,trace:Trace={calls:0,tokens:0}):Promise<Reply>{
   const ask=client(key,model,trace);
-  const context={...q,model_assumptions};
+  const local=localPlan(q);
+  trace.local=!!local;
+  const context={...q,model_assumptions,requested_controls:targets(q.message)};
   let feedback="";
   for(let attempt=0;attempt<2;attempt++){
-    const raw=await ask("plan",planner,{...context,feedback},planSchema);
+    const raw=local??await ask("plan",planner,{...context,feedback},planSchema);
     let validated,run;
     try{
       validated=validatePlan(raw,q.message,attempt===1);
@@ -26,8 +29,10 @@ export async function tutor(q:Question,key:string,model:string,trace:Trace={call
       }
       run=execute(q.sim,validated.command);
     }catch(e){
+      feedback=e instanceof Error?e.message:"Invalid plan";
+      (trace.validationErrors??=[]).push(feedback);
+      if(local)break;
       if(attempt===0){
-        feedback=e instanceof Error?e.message:"Invalid plan";
         trace.corrected=true;
         continue;
       }
@@ -39,8 +44,12 @@ export async function tutor(q:Question,key:string,model:string,trace:Trace={call
     const response=await ask("explanation",explainer,{...context,plan,...run},object({text:{type:"string"}}));
     const {text,fallback}=explain(response,plan,run);
     trace.fallback=fallback;
+    if(fallback)trace.discarded=response;
     if(command && plan.simulation.apply_to_graph)return {type:"simulation",command,text};
     return {type:"answer",text:command?"Preview only.\n\n"+text:text};
   }
-  return {type:"clarification",text:"I couldn't verify the requested changes. Please specify the controls and values."};
+  const text=local?"That value is outside the supported slider settings. Which value within range should I use?":
+    "I couldn't verify the requested changes. Please specify the controls and values.";
+  if(local)trace.plan={intent:"clarify",simulation:{required:false,apply_to_graph:false,command:null},questions:[text],requires_clarification:true};
+  return {type:"clarification",text};
 }

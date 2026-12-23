@@ -29,3 +29,9 @@ The Hono orchestrator requests a structured intent and plan. It checks graph per
 Concrete scenarios update the graph by default. “Calculate a $3 tariff without changing my graph” requests a preview. The worker enables trade for an import tariff, then compares the scenario with the same market at zero tariff. The price of foreign goods stays fixed. A sufficiently high tariff can eliminate imports, leaving zero tariff revenue.
 
 A separate explanation request receives shared assumptions and calculated facts. The solver formats the numerical summary. Detected unsupported claims trigger a fallback summary. These checks are heuristic and can miss errors in prose. Only the browser confirms an applied change after verifying its resulting state. See [AI evaluations](AI_EVALUATIONS.md).
+
+## Phase 5.2 control interpretation
+
+The worker first checks for blocked instructions and complete, recognizable requests. Direct monetary controls, trade settings, shifts, elasticities and simple follow-ups can skip the planning API call. They use the same validators, solver and explanation stage as model-generated plans. For complex prompts, extracted settings guide the planner. The worker fills missing elasticity or quota settings and checks explicit amounts for conflicts before execution.
+
+The optional request field `lastParameter` names the single numeric control changed by the last confirmed tutor edit. The worker reads its value from the validated current snapshot. Undo, clearing the conversation, manual economic edits and multi-control changes invalidate the reference. “Now double it” asks for clarification if no single reference exists. Preview calculations leave the graph and edit reference unchanged.

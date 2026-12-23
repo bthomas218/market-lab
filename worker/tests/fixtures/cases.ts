@@ -11,7 +11,7 @@ function group(category,intent,rows){
     const required=!!controls;
     const id=(category==="trade"?"tariff":category)+"-"+String(i+1).padStart(3,"0");
     const conversation=category==="follow";
-    cases.push({id,category,question:{message,sim:conversation?follow:sim,history:conversation?history:[]},
+    cases.push({id,category,question:{message,...conversation?{lastParameter:"tariff"}:{},sim:conversation?follow:sim,history:conversation?history:[]},
       expected:{intent,required,apply:required&&!preview,controls,outcome}});
   }
 }

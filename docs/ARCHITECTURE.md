@@ -146,3 +146,5 @@ The Hypothetical tutor sends a snapshot on submission. The worker validates it a
 ### Tutor orchestration
 
 The Hono route delegates to worker/src/orchestration/. A structured plan identifies intent, simulation permissions, semantic commands and questions. Validation translates specific tariffs into the shared command format. The shared solver computes the current state, proposed outcome, comparison baseline and changes before an explanation request. Both prompts receive shared/assumptions.ts. The transport owns the shared timeout and has no authority to change the graph. Only validated public replies leave the worker. The browser compares the resulting economic state before showing Applied and Undo.
+
+Phase 5.2 resolves complete control requests locally before calling the semantic planner. Both paths converge on validatePlan and execute. The optional lastParameter is derived from confirmed before and after settings in React. The worker never accepts an independent client-provided prior value. Evaluation traces stay internal.

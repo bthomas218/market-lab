@@ -2,7 +2,24 @@ import {parseSimulation, type Simulation} from "./simulation.ts";
 import {defaults, tradeDefaults} from "./market.ts";
 
 export type Line = {role:"user"|"assistant"; content:string};
-export type Question = {message:string; history:Line[]; sim:Simulation};
+export const adjustable = ["tariff","worldPrice","quota","Tax","Subsidy","Floor","Ceiling",
+  "demandShift","supplyShift","demandTicks","supplyTicks"] as const;
+export type Parameter = typeof adjustable[number];
+
+export function controlValue(sim:Simulation,key:Parameter){
+  switch(key){
+    case "tariff":case "worldPrice":case "quota": return sim.trade?.[key];
+    case "demandShift":case "supplyShift": return sim.scenario[key];
+    case "demandTicks":return Math.round(sim.scenario.demandElasticity*30);
+    case "supplyTicks":return Math.round(sim.scenario.supplyElasticity*30);
+    default:return sim.policy?.kind===key?("price" in sim.policy?sim.policy.price:sim.policy.amount):undefined;
+  }
+}
+export function lastParameter(before:Simulation,after:Simulation){
+  const changed=adjustable.filter(k=>controlValue(after,k)!==undefined && controlValue(before,k)!==controlValue(after,k));
+  return changed.length===1?changed[0]:undefined;
+}
+export type Question = {lastParameter?:Parameter; message:string; history:Line[]; sim:Simulation};
 export type Reply = {type:"answer"|"clarification"|"refusal"; text:string} |
   {type:"simulation"; text:string; command:Command};
 

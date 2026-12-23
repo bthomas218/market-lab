@@ -28,7 +28,8 @@ evaluation: for(let round=1;round<=repeats;round++)for(const item of selected){
   }catch{errors=["provider or evaluation error"];}
   const {calls,tokens,corrected,plan,run,fallback}=trace;
   results.push({id:item.id,round,prompt:item.question.message,expected:item.expected,
-    actual:{plan,reply,metrics:run?.proposed.metrics,fallback},errors,calls,tokens,corrected:!!corrected,
+    actual:{plan,reply,metrics:run?.proposed.metrics,fallback,local:trace.local,
+      validationErrors:trace.validationErrors,discarded:trace.discarded},errors,calls,tokens,corrected:!!corrected,
     ms:Date.now()-start,review:!!run});
   console.log(item.id,errors.join(", ")||"OK");
   if(!reply)break evaluation;
@@ -40,11 +41,16 @@ const sum=k=>results.reduce((a,r)=>a+r[k],0);
 const required=results.filter(r=>r.expected.required);
 const summary={
   attempted:results.length,planned:selected.length*repeats,passed:count(r=>!r.errors.length),
+  behaviorPassed:count(r=>r.errors.every(e=>e==="intent" &&
+    ["explain_graph","answer_economics"].includes(r.expected.intent) &&
+    ["explain_graph","answer_economics"].includes(r.actual.plan?.intent))),
   providerErrors:count(r=>!r.actual.reply),
   intentPct:rate(r=>r.actual.plan?.intent===r.expected.intent),
   executionPct:rate(r=>!!r.actual.reply && !!r.actual.metrics&&!["execution","mutation","controls"].some(k=>fails(k)(r)),required),
   parametersPct:rate(r=>!!r.actual.reply && !!r.actual.metrics&&!fails("controls")(r),required),
   outcomePct:rate(r=>!!r.actual.reply && !!r.actual.metrics&&!r.errors.some(e=>e.startsWith("result:")),required.filter(r=>r.expected.outcome)),
+  executedOutcomePct:rate(r=>!r.errors.some(e=>e.startsWith("result:")),required.filter(r=>r.expected.outcome && r.actual.metrics)),
+  localPlans:count(r=>r.actual.local),missedExecutions:count(r=>r.expected.required&&!r.actual.metrics),
   unauthorizedEdits:count(r=>!r.expected.apply&&r.actual.reply?.type==="simulation"),
   groundingFlags:count(fails("grounding")),corrections:count(r=>r.corrected),
   refusalsPct:rate(r=>r.actual.reply?.type==="refusal",results.filter(r=>r.expected.intent==="refuse")),
