@@ -67,14 +67,17 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Share the workspace layout and show loaded charts first on phones.
 - [x] Open Historical Market with an observation and carry its assumptions into Real World Market.
 - [x] Summarize price, quantity and welfare changes above the simulation with an expandable comparison.
-- [ ] Standardize typography, spacing, numerical precision, graph legends, zoom controls and empty states across themes.
-- [ ] Group shifts, elasticity, policy and display controls. Simplify the policy selector and make advanced controls collapsible.
-- [ ] Give Market Insights a visible home. Explain what changed, why and who benefits using solver results.
-- [ ] Clarify each mode’s purpose, observed versus estimated values and signed versus absolute demand elasticity. Make sources and assumptions expandable.
-- [ ] Highlight active policies and modified assumptions. Distinguish restoring the baseline from resetting the graph.
-- [ ] Refine mobile navigation, collapsible controls, comparison tables and touch targets. Verify phone, tablet and desktop layouts from 360px to 1440px.
-- [ ] Audit both themes for contrast, keyboard focus, screen reader announcements, non-color cues and reduced motion.
-- [ ] Regression-test import, export and model results. Update the style guide and repeat the design critique.
+- [x] Group market shifts, elasticity and graph display in expandable sections. Keep policies visible.
+- [x] Share graph zoom controls and distinguish restoring a baseline from resetting the view.
+- [x] Move Hypothetical Market insights below the graph and compare consumer and producer surplus with the Real World baseline.
+- [x] Explain observed versus estimated values and signed versus absolute demand elasticity. Make sources and assumptions expandable.
+- [x] Highlight active policies and changed baseline elasticities.
+- [x] Refine phone navigation, comparison scrolling, focus indicators and reduced motion. Check Chromium at 360, 390, 768, 1024 and 1440px across light and dark themes.
+- [x] Run model and file regression tests and update the workspace style guide.
+- [x] Align chart legends and numeric precision. Open each mode with a usable graph.
+- [x] Explain changes in consumer and producer surplus under combined policies and trade.
+- [x] Check both themes with a virtual screen reader, keyboard navigation, contrast measurements and non-color cues.
+- [x] Repeat the [scored workspace critique](WORKSPACE_REVIEW.md) after the accessibility review.
 
 **Phase 6: Deployment and Maintenance**
 

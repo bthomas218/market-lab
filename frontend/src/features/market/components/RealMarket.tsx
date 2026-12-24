@@ -1,6 +1,7 @@
+import { observedNumber as fmt } from "../lib/feedback";
 import { MarketWorkspace } from "./MarketWorkspace";
 import { useState } from "react";
-import { paper } from "../../charting/components/Chart";
+import { CurveKey, GraphTools, paper } from "../../charting/components/Chart";
 import { solve, defaults } from "../lib/market";
 import {
   lookup,
@@ -90,8 +91,8 @@ export function MarketLoader({loaded, load, simulate}: {
             >
               {simulate ? "Simulate this market →" : "Load market data"}
             </button>
-            <div className="border-t border-(--line) pt-4 space-y-2">
-              <h2>Data sources</h2>
+            <details className="loaderGroup space-y-2">
+              <summary>Data sources</summary>
               <a href={o.priceUrl} target="_blank" rel="noreferrer">
                 {o.priceLabel} ↗
               </a>
@@ -99,10 +100,11 @@ export function MarketLoader({loaded, load, simulate}: {
                 {o.quantityLabel} ↗
               </a>
               <p>{o.period}.</p>
-            </div>
-            <div className="border-t border-(--line) pt-4 space-y-3">
-              <div className="flex justify-between">
-                <h2>Elasticity estimates</h2>
+            </details>
+            <details className="loaderGroup space-y-3" open>
+              <summary>Elasticity estimates</summary>
+              <div className="flex justify-between gap-3">
+                <p>Demand is negative here. Simulation sliders use its positive magnitude.</p>
                 <button
                   onClick={() => edit([String(o.demand), String(o.supply)])}
                 >
@@ -133,7 +135,7 @@ export function MarketLoader({loaded, load, simulate}: {
                   Research ↗
                 </a>
               </p>
-            </div>
+            </details>
           </>
         )}
     </>
@@ -146,6 +148,7 @@ export function RealMarket({ simulate }: { simulate: (row: MarketObservation) =>
     <MarketWorkspace mode="real" controls={
       <div className="p-5 space-y-4">
         <h2>Historical Market</h2>
+        <p>Explore observed prices and quantities. Adjust the estimates to see how the modeled curves change.</p>
         <MarketLoader loaded={loaded} load={load} simulate={simulate} />
       </div>
     }>
@@ -154,8 +157,6 @@ export function RealMarket({ simulate }: { simulate: (row: MarketObservation) =>
   );
 }
 
-const fmt = (n: number) =>
-  n.toLocaleString("en-US", { maximumFractionDigits: 3 });
 function Plot({ row: o }: { row: MarketObservation }) {
   const [zoom, setZoom] = useState(1);
   const [cursor, setCursor] = useState("");
@@ -176,18 +177,16 @@ function Plot({ row: o }: { row: MarketObservation }) {
         <h2>{o.market} · {o.country} · {o.year}</h2>
         <p>{o.period}</p>
       </div>
-      <div className="marketNumbers">
+      <div className="marketNumbers" aria-live="polite">
         <div>Observed price<b>${fmt(o.price)} / {o.unit}</b></div>
         <div>Observed quantity<b>{fmt(o.quantity)} million {o.unit}s</b></div>
       </div>
-      <div className="flex justify-center gap-5 pt-2 text-sm font-semibold">
-        <span style={{ color: "var(--green)" }}>━ Supply ({o.supply})</span>
-        <span style={{ color: "var(--red)" }}>━ Demand ({o.demand})</span>
-      </div>
+      <CurveKey estimates={o} />
       <svg
         className="historicalPlot w-full flex-1 min-h-0"
         viewBox="0 0 960 610"
-        aria-label="Approximate supply and demand curves"
+        role="img"
+        aria-label={`Estimated curves through the observed ${o.market} price of $${fmt(o.price)} per ${o.unit} and quantity of ${fmt(o.quantity)} million ${o.unit}s.`}
       >
         <svg
           x="112"
@@ -251,25 +250,9 @@ function Plot({ row: o }: { row: MarketObservation }) {
           {cursor ||
             "Approximate curves assume the observed point is equilibrium. One observation cannot identify both curves."}
         </p>
-        <div className="flex gap-1">
-          <button
-            aria-label="Zoom out"
-            disabled={zoom === 1}
-            onClick={() => setZoom(zoom / 2)}
-          >
-            −
-          </button>
-          <button aria-label="Reset zoom" onClick={() => setZoom(1)}>
-            {zoom * 100}%
-          </button>
-          <button
-            aria-label="Zoom in"
-            disabled={zoom === 4}
-            onClick={() => setZoom(zoom * 2)}
-          >
-            +
-          </button>
-        </div>
+        <GraphTools canIncrease={zoom < 4} canDecrease={zoom > 1}
+          increase={() => setZoom(zoom * 2)} decrease={() => setZoom(zoom / 2)}
+          reset={() => setZoom(1)} />
       </div>
     </>
   );

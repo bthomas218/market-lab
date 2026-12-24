@@ -76,7 +76,7 @@ JSON null or an empty CSV field. Slider elasticities remain positive magnitudes.
 
 ## Market workspace
 
-MarketWorkspace shares the controls, chart and optional details layout across all three loaded modes. On narrow screens the chart precedes the controls and stays visible while scrolling when there is enough height. MarketApp passes the selected observation and signed estimates from Historical Market to createWorld, the same initializer used for a direct load. The summary and detailed comparison both read simulateWorld rows.
+MarketWorkspace shares the controls, chart and optional details layout across all three loaded modes. On narrow screens the chart precedes the controls and stays visible while scrolling when there is enough height. MarketApp passes the selected observation and signed estimates from Historical Market to createWorld, the same initializer used for a direct load. The summary, surplusSummary explanation and detailed comparison all read simulateWorld rows. Historical and simulation charts share GraphTools while retaining their own zoom calculations.
 
 ## Historical Market
 
@@ -115,7 +115,9 @@ reference. Government interventions include trade flows and prices in open mode.
 
 ## Real World Market
 
-The historical loader supplies a snapshot to startWorld in frontend/src/features/market/lib/world.ts. Its fixed closed-economy reference uses observed price and quantity with the selected elasticity magnitudes. Curves and welfare are model estimates. Percentage shifts translate to absolute quantities before solving. simulateWorld compares actual policy or trade outcomes with the reference, using the existing welfare benchmarks. The chart accepts an optional anchor and commodity unit for scaling. Tab state lasts for the browser session until reload.
+Opening Real World directly initializes the bundled 2023 US wheat observation. The historical loader supplies a snapshot to startWorld in frontend/src/features/market/lib/world.ts. Its fixed closed-economy reference uses observed price and quantity with the selected elasticity magnitudes. Curves and welfare are model estimates. Percentage shifts translate to absolute quantities before solving. simulateWorld compares actual policy or trade outcomes with the reference, using the existing welfare benchmarks. The chart accepts an optional anchor and commodity unit for scaling. Tab state lasts for the browser session until reload.
+
+Both simulation tabs use tradeFeedback in frontend/src/features/market/lib/feedback.ts. It calls applyTrade again at the current world price with the current curves, no policy, no quota and a zero tariff. This isolates policy effects from the separate frozen baseline comparison.
 
 Both simulation tabs render MarketControls. Each tab owns its simulation and reset behavior. Passing a historical observation scales shifts, policy amounts and trade controls to that baseline.
 

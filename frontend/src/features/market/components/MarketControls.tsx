@@ -1,3 +1,4 @@
+import { observedNumber } from "../lib/feedback";
 import { Icon } from "../../../components/Icon";
 import type { Scenario, PriceLimit, UnitPolicy, tradeDefaults } from "../lib/market";
 import type { MarketObservation } from "../lib/observations";
@@ -7,7 +8,7 @@ function controlId(name: string, row?: MarketObservation) {
 }
 
 function money(value: number, row?: MarketObservation) {
-  return "$" + value.toFixed(row ? 3 : 2);
+  return "$" + (row ? observedNumber(value) : value.toFixed(2));
 }
 
 const controls = [
@@ -44,16 +45,16 @@ function Slider({
 }) {
   const [name, label, symbol, color] = controls[index];
   const shift = name.endsWith("Shift");
-  // Integer ticks preserve the exact 2/3 baseline.
+  // Snap the model value back to integer ticks to preserve the exact 2/3 baseline.
   const id = controlId(name, row);
   const scale = row ? (shift ? 100 / row.quantity : 100) : (shift ? 1 : 30);
   const tick = Math.round(value * scale);
   const min = row ? (shift ? -30 : 1) : (shift ? -20 : 10);
   const max = row ? (shift ? 30 : Math.ceil(100 * Math.max(2, -row.demand, row.supply))) : (shift ? 20 : 60);
+  const divisor = shift ? 1 : scale;
   const display = row && shift ? tick + "%" : value.toFixed(2);
   return (
     <div className="expression">
-      <span className="gutter">{index + 1}</span>
       <div className="editor">
         <div className="flex items-center gap-2">
           <span className="size-4 rounded-full" style={{ background: color }} />
@@ -64,11 +65,12 @@ function Slider({
         <input
           id={id}
           type="range"
-          min={min}
-          max={max}
-          value={tick}
+          min={min / divisor}
+          max={max / divisor}
+          step={1 / divisor}
+          value={tick / divisor}
           aria-valuetext={display}
-          onChange={(e) => onChange(e.target.valueAsNumber / scale)}
+          onChange={(e) => onChange(Math.round(e.target.valueAsNumber * divisor) / scale)}
         />
         <div className="limits">
           <span>{shift ? (row ? "−30%" : "−20") : (min / scale).toFixed(2)}</span>
@@ -114,7 +116,6 @@ function PriceControls({
   const max = limit && "amount" in limit ? row?.price ?? 10 : row ? 2 * row.price : 40;
   return (
     <div className="expression">
-      <span className="gutter">5</span>
       <div className="editor">
         <div className="flex items-center gap-2">
           <span className="size-4 rounded-full bg-(--policy)" />
@@ -123,7 +124,7 @@ function PriceControls({
           </label>
           {limit && <output htmlFor={id}>{money("amount" in limit ? limit.amount : limit.price, row)}</output>}
         </div>
-        <div className="modes" role="group" aria-label="Government policy">
+        <div className="modes policyChoices" role="group" aria-label="Government policy">
           {(["Off", "Ceiling", "Floor", "Tax", "Subsidy"] as const).map((kind) => (
             <button
               key={kind}
@@ -150,6 +151,7 @@ function PriceControls({
               min={0}
               max={max}
               step={row ? row.price / 100 : 0.25}
+              aria-valuetext={money("amount" in limit ? limit.amount : limit.price, row)}
               value={"amount" in limit ? limit.amount : limit.price}
               onChange={(e) => set("amount" in limit
                 ? { ...limit, amount: e.target.valueAsNumber }
@@ -186,6 +188,17 @@ export function MarketControls({
   row, scenario, setScenario, trade, setTrade, quotaBinding,
   limit, setLimit, original, setOriginal, guides, setGuides, reset,
 }: ControlsProps) {
+  const slider = (index: number) => {
+    const [name] = controls[index];
+    return (
+      <Slider
+        row={row}
+        index={index}
+        value={scenario[name]}
+        onChange={(v) => setScenario({ ...scenario, [name]: v })}
+      />
+    );
+  };
   const quotaMax = row ? 2 * row.quantity : 260;
   return (
     <>
@@ -196,38 +209,39 @@ export function MarketControls({
         </h2>
         <button onClick={reset}>
           <Icon name="reset" />
-          Reset
+          {row ? "Restore baseline" : "Reset market"}
         </button>
       </div>
       <div className="modes economy" role="group" aria-label="Market type">
         {[false,true].map(open => <button key={String(open)} aria-pressed={trade.open === open}
           onClick={() => setTrade({...trade, open})}>{open ? "Open" : "Closed"} Economy</button>)}
       </div>
-      {controls.map(([name], index) => (
-        <Slider
-          key={name}
-          row={row} index={index}
-          value={scenario[name]}
-          onChange={(v) => setScenario({ ...scenario, [name]: v })}
-        />
-      ))}
+      <details className="controlGroup" open>
+        <summary>Market shifts</summary>
+        {slider(0)}
+        {slider(1)}
+      </details>
+      <details className="controlGroup">
+        <summary>Elasticity <span>Demand {scenario.demandElasticity.toFixed(2)} · Supply {scenario.supplyElasticity.toFixed(2)}</span></summary>
+        <p>Both sliders use positive magnitudes. A demand elasticity of −0.30 appears here as 0.30.</p>
+        {slider(2)}
+        {slider(3)}
+      </details>
       <PriceControls row={row} limit={limit} set={setLimit} />
       {trade.open && <>
         <h2 className="tradeTitle">International trade</h2>
         {(["worldPrice","tariff"] as const).map((key,index) =>
           <div className="expression" key={key}>
-            <span className="gutter">{6+index}</span>
             <div className="editor">
               <div className="flex items-center gap-2">
                 <label htmlFor={controlId(key, row)}>{index ? "Import tariff per unit" : "World price"}</label>
                 <output htmlFor={controlId(key, row)}>{money(trade[key], row)}</output>
               </div>
               <input type="range" id={controlId(key, row)} min={0} max={row ? row.price * (index ? 1 : 2) : index ? 10 : 40} step={row ? row.price / 100 : 0.25}
-                value={trade[key]} onChange={e => setTrade({...trade,[key]:e.target.valueAsNumber})}/>
+                aria-valuetext={money(trade[key], row)} value={trade[key]} onChange={e => setTrade({...trade,[key]:e.target.valueAsNumber})}/>
             </div>
           </div>)}
         <div className="expression">
-          <span className="gutter">8</span>
           <div className="editor">
             <Toggle label="Import quota" checked={trade.quotaEnabled}
               set={quotaEnabled => setTrade({...trade, quotaEnabled})} />
@@ -245,6 +259,8 @@ export function MarketControls({
           </div>
         </div>
       </>}
+      <details className="controlGroup">
+        <summary>Graph display</summary>
       <div className="options">
         <Toggle
           label={row ? "Baseline curves" : "Original curves"}
@@ -257,6 +273,7 @@ export function MarketControls({
           set={setGuides}
         />
       </div>
+      </details>
     </>
   );
 }

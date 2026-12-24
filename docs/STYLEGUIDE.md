@@ -2,13 +2,13 @@
 
 - **Primary Canvas:** Crisp, pure white (`#FFFFFF`) with a subtle, low-contrast Cartesian coordinate grid background (major gridlines in `#E5E7EB`, minor subdivisions in `#F3F4F6`).
 - **Secondary Panels & Sidebars:** Cool off-white / light slate (`#F8F9FA`) separated from the main canvas by crisp `1px solid #D1D5DB` structural borders.
-- **Primary Brand Accent:** Desmos Signature Blue (`#2F72DC`) for primary actions, active states, and top header bars.
+- **Primary Brand Accent:** Desmos Signature Blue (`#2563C7`) for primary actions, active states, and top header bars.
 - **Plotting / Semantic Accents:** Use classic graphing colors sparingly for status badges, tags, charts, or interactive highlights:
-  - Crimson Red (`#C74440`)
-  - Emerald Green (`#388C46`)
+  - Crimson Red (`#BD3936`)
+  - Emerald Green (`#28763A`)
   - Royal Purple (`#6042A6`)
   - Burnt Orange (`#FA7E19`)
-- **Typography Colors:** Deep charcoal (`#1F2937`) for primary text and muted slate (`#6B7280`) for axis labels, metadata, and secondary captions.
+- **Typography Colors:** Deep charcoal (`#1F2937`) for primary text and muted slate (`#586579`) for axis labels, metadata, and secondary captions.
 
 ### 2. Typography & Math Formatting
 
@@ -19,8 +19,12 @@
 ### 3. Layout & Structural Components
 
 - **Split-Pane Workspace Feel:** Organize content into clean, docked panels (e.g., an "Expression List" style left sidebar for controls, inputs, or navigation, paired with a wide interactive "Graph Paper" main stage).
-- **Stacked Input Rows:** Style list items, forms, or feature cards like Desmos expression rows—stacked vertically with a numbered left gutter (`1`, `2`, `3`...), a colored circular status/icon indicator on the left, clean inline inputs, and subtle hover states.
-- **Tactile Controls:** Include interactive range sliders with circular thumbs and live value readouts, crisp toggle switches, and compact floating pill buttons (`+`, `-`, reset) anchored to the bottom-right corner of canvas areas.
+- **Control groups** keep market shifts expanded initially. Show both magnitudes in the collapsed elasticity summary. Keep government policy visible and group graph preferences separately.
+- **Chart keys** list demand then supply. Use slope arrows or distinct circle and square markers alongside color. Distinguish reference curves with dashes.
+- **Precision** keeps up to three decimals for observed values and calibrated results. Group thousands and keep axis labels compact. Hypothetical monetary amounts use cents.
+- **Graph tools** use the same zoom in, zoom out and home buttons in every mode. Home resets the view. Label actions that replace scenario settings separately.
+- **Insights** sit below the chart. On phones, keep the graph above controls, shorten the tab labels and allow wide tables to scroll independently.
+- **Accessibility** requires visible focus rings, text labels alongside color and reduced motion support. Use the darker blue #235FC0 for interactive text on light panels.
 
 ### 4. Borders, Depth & Motion
 

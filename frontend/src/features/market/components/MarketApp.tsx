@@ -1,3 +1,5 @@
+import { tradeFeedback } from "../lib/feedback";
+import { lookup } from "../lib/observations";
 import { MarketWorkspace } from "./MarketWorkspace";
 import { Tutor } from "../../copilot/components/Tutor";
 import { RealMarket } from "./RealMarket";
@@ -45,7 +47,13 @@ function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:R
             ))}
           </div>
           MarketLab
-          <nav>{tabs.map((label,i) => <button key={label} aria-pressed={real === i} onClick={()=>setReal(i)}>{label}</button>)}</nav>
+          <nav aria-label="Market mode">
+            {tabs.map((label, i) => (
+              <button key={label} aria-label={label} aria-pressed={real === i} onClick={() => setReal(i)}>
+                <span>{label.replace(" Market", "")}<span className="modeSuffix"> Market</span></span>
+              </button>
+            ))}
+          </nav>
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           {files}
@@ -190,7 +198,10 @@ export function MarketApp() {
     restoreWorld={value=>{setWorld(value);setTheme(value.display.theme)}}/>;
   return (
     <>
-      <Header toggle={()=>setOpen(!open)} files={files} real={real} setReal={setReal} restore={restore} sim={sim} />
+      <Header toggle={()=>setOpen(!open)} files={files} real={real} setReal={mode => {
+        if (mode === 2 && !world) setWorld(createWorld(lookup("Wheat", 2023)!, theme));
+        setReal(mode);
+      }} restore={restore} sim={sim} />
       <Tutor active={real===0} open={open} close={()=>setOpen(false)} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
       <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket simulate={row => {
         if (world && !window.confirm("Replace the current Real World simulation with this market?")) return;
@@ -210,28 +221,22 @@ export function MarketApp() {
               setLimit(null);
             }}
           />
-          <section>
+        </>} details={
+          <section className="insights" aria-live="polite">
             <h2>
               <Icon name="insight" />
-              Market insights
+              Market insights {limit && "· " + limit.kind}
             </h2>
             {outcome && <p>{outcome.explanation}</p>}
             {unit && <p>{explainPolicy(market, unit)}</p>}
             {t && <p>Domestic buyers consume {t.consumption.toFixed(2)} units and producers sell {t.production.toFixed(2)}.
-              {" "}{t.quotaBinding
-                ? t.shortage ? "The ceiling prevents the price from rising enough to clear the market under the quota."
-                  : !t.quota ? "The zero quota blocks imports. Domestic supply meets demand."
-                  : "The quota limits imports and raises the domestic price. Domestic license holders earn the difference above import cost."
-                : t.imports ? "Imports cover the gap at world price plus the tariff."
-                : t.exports ? "Exports sell at world price. Import tariffs have no effect."
-                : t.shortage || t.excessSupply ? "The price limit prevents trade from clearing the market."
-                : "The domestic market clears without trade at the current world price and tariff."}</p>}
+              {" "}{tradeFeedback(market, t, limit)}</p>}
             {!t && !unit && (!outcome ||
               (Object.keys(defaults) as (keyof Scenario)[]).some(key => scenario[key] !== defaults[key])) && (
               <p>{explain(scenario, market)}</p>
             )}
           </section>
-        </>}>
+        }>
           {t ? <>
             <div className="results tradeResults" aria-live="polite">
               <span>Domestic price<strong>${t.domesticPrice.toFixed(2)}</strong></span>

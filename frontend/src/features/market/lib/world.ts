@@ -41,3 +41,17 @@ export function simulateWorld({row, anchor, scenario, trade, policy}: ReturnType
     Math.min(market.price, market.quantity, result.buyerPrice, result.sellerPrice, closed.intervention.traded) >= 0;
   return {market, t, unit, outcome, rows, valid};
 }
+
+export function surplusSummary(rows: ReturnType<typeof simulateWorld>["rows"]) {
+  const surplus = rows.slice(3, 5);
+  if (surplus.every(([, a, b]) => Math.abs(a - b) < 0.0005)) {
+    return "Consumer and producer surplus match the baseline.";
+  }
+  const changes = surplus.map(([label, baseline, current]) => {
+    const delta = current - baseline;
+    if (Math.abs(delta) < 0.0005) return label + " is unchanged";
+    const amount = Math.abs(delta).toLocaleString("en-US", { maximumFractionDigits: 3 });
+    return label + (delta > 0 ? " rises" : " falls") + " by $" + amount + "M";
+  });
+  return changes.join(". ") + ". Changes are relative to the baseline.";
+}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { observations } from "../src/features/market/lib/observations.ts";
-import { startWorld, simulateWorld } from "../src/features/market/lib/world.ts";
+import { startWorld, simulateWorld, surplusSummary } from "../src/features/market/lib/world.ts";
 
 for (const row of observations) test(row.market + " " + row.year, () => {
   const state = startWorld(row);
@@ -24,4 +24,13 @@ for (const row of observations) test(row.market + " " + row.year, () => {
   assert.equal(capped.t?.imports,0);
   assert.ok(capped.t?.quotaBinding);
   assert.deepEqual(simulateWorld(startWorld(row)).rows,initial.rows);
+});
+
+test("surplus feedback follows the baseline, tax and import scenarios", () => {
+  const state = startWorld(observations[0]);
+  assert.match(surplusSummary(simulateWorld(state).rows), /Consumer and producer surplus match the baseline/);
+  const tax = simulateWorld({...state, policy: {kind: "Tax", amount: state.row.price / 10}});
+  assert.match(surplusSummary(tax.rows), /Consumer surplus falls.*Producer surplus falls/);
+  const imports = simulateWorld({...state, trade: {...state.trade, open: true, worldPrice: state.row.price / 2}});
+  assert.match(surplusSummary(imports.rows), /Consumer surplus rises.*Producer surplus falls/);
 });

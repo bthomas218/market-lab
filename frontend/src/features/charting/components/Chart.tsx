@@ -1,10 +1,21 @@
+import { observedNumber } from "../../market/lib/feedback";
 import type { TradeOutcome } from "../../market/lib/market";
 import { useState } from "react";
 import { baseline, type Market, type Outcome, type UnitOutcome } from "../../market/lib/market";
 
 import {levels,type initialView} from "../../market/lib/simulation";
 const ticks = (count: number) => Array.from({ length: count + 1 }, (_, i) => i);
-const fmt = (value: number) => Number(value.toFixed(2));
+export function CurveKey({ estimates, reference, wedge }: {
+  estimates?: { demand: number; supply: number };
+  reference?: string;
+  wedge?: boolean;
+}) {
+  return <div className="curveKey">
+    <span>{wedge ? "●" : "↘"} Demand{estimates && " (" + estimates.demand + ")"}</span>
+    <span>{wedge ? "■" : "↗"} Supply{estimates && " (" + estimates.supply + ")"}</span>
+    {reference && <span>┄ {reference}</span>}
+  </div>;
+}
 const constrain = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n));
 
@@ -52,6 +63,7 @@ export function Chart({
   guides: boolean;
 }) {
 
+  const fmt = anchor ? observedNumber : (value: number) => Number(value.toFixed(2));
   const [hover, setHover] = useState<{ q: number; p: number } | null>(null);
   const { left, bottom, level } = view;
   const spanQ = anchor ? Math.max(2 * anchor.quantity, 1.2 * Math.max(market.quantity, trade?.supplied ?? 0, trade?.demanded ?? 0, outcome?.demanded ?? 0, outcome?.supplied ?? 0, unit?.traded ?? 0)) : 120;
@@ -138,6 +150,8 @@ export function Chart({
   const limitY = outcome ? y(outcome.limit.price) : 0;
   const visible = cx >= 0 && cx <= 100 && cy >= 0 && cy <= 100;
   return (
+    <>
+    <CurveKey wedge={!!unit} reference={original ? (anchor ? "Baseline" : "Original") : undefined} />
     <div className="canvas">
       <div
         className="plot"
@@ -155,7 +169,7 @@ export function Chart({
         {ticks(12).map((i) => (
           <span
             key={i}
-            className="xtick" hidden={!!anchor && i % 2 !== 0}
+            className="xtick" aria-hidden="true" hidden={!!anchor && i % 2 !== 0}
             style={{ left: (i / 12) * 100 + "%" }}
           >
             {anchor ? Math.round(left + i * width / 12) : fmt(left + (i * width) / 12)}
@@ -164,7 +178,7 @@ export function Chart({
         {ticks(8).map((i) => (
           <span
             key={i}
-            className="ytick"
+            className="ytick" aria-hidden="true"
             style={{ bottom: (i / 8) * 100 + "%" }}
           >
             {fmt(bottom + (i * height) / 8)}
@@ -174,7 +188,7 @@ export function Chart({
           width="100%"
           height="100%"
           role="img"
-          aria-label={trade ? trade.status + ", domestic price $" + fmt(trade.domesticPrice) : unit ? `${unit.policy.kind}: ${fmt(traded)} units, buyers pay $${fmt(unit.buyerPrice)}, sellers receive $${fmt(unit.sellerPrice)}` : `Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
+          aria-label={outcome ? outcome.limit.kind + " at $" + fmt(outcome.limit.price) + ", " + outcome.status : trade ? trade.status + ", buyers pay $" + fmt(trade.buyerPrice) + ", sellers receive $" + fmt(trade.sellerPrice) : unit ? `${unit.policy.kind}: ${fmt(traded)} units, buyers pay $${fmt(unit.buyerPrice)}, sellers receive $${fmt(unit.sellerPrice)}` : `Demand and supply intersect at quantity ${fmt(market.quantity)}, price $${fmt(market.price)}`}
         >
           {paper}
           {traded > 0 && (
@@ -210,7 +224,7 @@ export function Chart({
               <line x1={tx + "%"} x2={tx + "%"} y1={by + "%"} y2={sy + "%"} stroke="#fa7e19" strokeWidth="4" />
               <circle cx={cx + "%"} cy={cy + "%"} r="5" fill="var(--blue)" opacity=".5" />
               <circle cx={tx + "%"} cy={by + "%"} r="5" fill="var(--red)" />
-              <circle cx={tx + "%"} cy={sy + "%"} r="5" fill="var(--green)" />
+              <rect x={tx + "%"} y={sy + "%"} width="10" height="10" transform="translate(-5 -5)" fill="var(--green)" />
             </g>
           )}
           {!trade && !unit && guides && visible && (
@@ -311,7 +325,7 @@ export function Chart({
                   : "translateY(calc(-100% - 5px))",
             }}
           >
-            {outcome.limit.kind} ${outcome.limit.price.toFixed(2)}{" "}
+            {outcome.limit.kind} ${fmt(outcome.limit.price)}{" "}
             {limitY < 0 ? "↑" : limitY > 100 ? "↓" : ""}
           </span>
         )}
@@ -320,7 +334,7 @@ export function Chart({
             <div
               className="bubble"
               style={{
-                [cx > 55 ? "right" : "left"]: 14,
+                [cx > 50 ? "right" : "left"]: 14,
                 [cy < 20 || (outcome && limitY < cy && cy - limitY < 20)
                   ? "top"
                   : "bottom"]: 18,
@@ -339,7 +353,7 @@ export function Chart({
               transform: `translate(${x(hover.q) > 50 ? "-105%" : "5%"},${y(hover.p) > 80 ? "-130%" : "40%"})`,
             }}
           >
-            Q {hover.q.toFixed(1)} · ${hover.p.toFixed(2)}
+            Q {fmt(hover.q)} · ${fmt(hover.p)}
           </div>
         )}
       </div>
@@ -348,23 +362,39 @@ export function Chart({
           {unit ? "Show policy" : "Show equilibrium"}
         </button>
       )}
+      <GraphTools canIncrease={level < levels.length - 1} canDecrease={level > 0}
+        increase={() => zoom(level + 1)} decrease={() => zoom(level - 1)}
+        reset={() => setView({ level: 2, left: 0, bottom: 0 })} />
+    </div>
+    </>
+  );
+}
+
+export function GraphTools({canIncrease, canDecrease, increase, decrease, reset}: {
+  canIncrease: boolean;
+  canDecrease: boolean;
+  increase: () => void;
+  decrease: () => void;
+  reset: () => void;
+}) {
+  return (
       <div className="tools">
         <button
           aria-label="Zoom in"
-          disabled={level === levels.length - 1}
-          onClick={() => zoom(level + 1)}
+          disabled={!canIncrease}
+          onClick={increase}
         >
           +
         </button>
         <button
           aria-label="Zoom out"
-          disabled={!level}
-          onClick={() => zoom(level - 1)}
+          disabled={!canDecrease}
+          onClick={decrease}
         >
           −
         </button>
-        <button aria-label="Reset graph view" onClick={() => setView({ level: 2, left: 0, bottom: 0 })}>
-          <svg
+        <button aria-label="Reset graph view" onClick={reset}>
+          <svg aria-hidden="true"
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -377,6 +407,5 @@ export function Chart({
           </svg>
         </button>
       </div>
-    </div>
   );
 }

@@ -7,15 +7,16 @@
 }
 :root {
   --ink: #1f2937;
-  --muted: #6b7280;
+  --muted: #586579;
+  --control-line: #818da0;
   --panel: #f8f9fa;
   --paper: #fff;
   --line: #d1d5db;
   --major: #e5e7eb;
   --minor: #f3f4f6;
-  --blue: #2f72dc;
-  --red: #c74440;
-  --green: #388c46;
+  --blue: #235fc0;
+  --red: #bd3936;
+  --green: #28763a;
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   font:
     15px system-ui,
@@ -27,6 +28,7 @@
   color-scheme: dark;
   --ink: #edf1f7;
   --muted: #aebacc;
+  --control-line: #808fa6;
   --panel: #202936;
   --paper: #151c26;
   --line: #414c5c;
@@ -67,7 +69,6 @@ var {
 }
 output,
 .limits,
-.gutter,
 strong,
 .pill,
 .bubble,
@@ -77,7 +78,7 @@ strong,
   font-variant-numeric: tabular-nums;
 }
 header {
-  background: #2f72dc;
+  background: #2563c7;
   color: white;
 }
 .topbar,
@@ -154,15 +155,6 @@ aside {
 .expression:focus-within {
   box-shadow: inset 3px 0 var(--blue);
 }
-.gutter {
-  width: 35px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  padding-top: 23px;
-  border-right: 1px solid var(--major);
-  background: color-mix(in srgb, var(--minor) 65%, transparent);
-}
 .editor {
   padding: clamp(10px, 1.8vh, 20px) 18px;
   flex: 1;
@@ -194,7 +186,7 @@ input[type="range"] {
   accent-color: var(--blue);
 }
 input[type="range"]::-webkit-slider-runnable-track {
-  background: var(--line);
+  background: var(--control-line);
   height: 5px;
   border-radius: 5px;
 }
@@ -214,7 +206,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   box-shadow: 0 0 0 6px #2f72dc22;
 }
 input[type="range"]::-moz-range-track {
-  background: var(--line);
+  background: var(--control-line);
   height: 5px;
 }
 input[type="range"]::-moz-range-thumb {
@@ -573,7 +565,7 @@ strong {
   background: var(--minor);
 }
 .modes button[aria-pressed="true"] {
-  background: #2f72dc;
+  background: #2563c7;
   color: white;
 }
 .modes button:focus-visible {
@@ -769,15 +761,11 @@ strong {
 .topbar nav button[aria-pressed=true] { border-color:white; font-weight:700 }
 .real label { display:flex; font-weight:600; }
 .real label:has(select) { flex-direction:column; gap:5px }
-.real select,.real input,.plotFooter button { background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-weight:400; }
+.real select,.real input { background:var(--paper);border:1px solid var(--control-line);border-radius:6px;padding:7px 10px;font-weight:400; }
 .real input { width:48%;font-family:JetBrains,monospace }
 .real a,.real aside div button:not(.loadMarket) { color:var(--blue);text-decoration:underline }
 .real a { display:block }
 .real p { font-size:14px;color:var(--muted) }
-.stage { display:flex; flex-direction:column;position:relative;min-width:0;padding:clamp(14px,2vw,36px) }
-@media(max-width:860px){
-.stage { min-height:470px }
-}
 @media(max-width:720px){
 .topbar { height:94px; padding-bottom:38px; position:relative }
 .topbar nav { position:absolute;bottom:0;left:5px }
@@ -804,7 +792,7 @@ strong {
 .comparison table { width:100%; font-variant-numeric:tabular-nums; text-align:right }
 .comparison :is(th,td) { padding:5px; border-bottom:1px solid var(--line) }
 .comparison th:first-child { text-align:left }
-.comparison thead { position:sticky; top:0; background:var(--panel) }
+.comparison thead { background:var(--panel) }
 @media(max-width:1100px){
   .topbar > div > button {font-size:0;gap:0;padding:4px}
   .topbar > div > button svg {width:20px}
@@ -879,8 +867,8 @@ strong {
   .marketNumbers b { font-size: clamp(12px,3.3vw,16px) }
   .marketNumbers span { font-size: 11px }
   .real .plotFooter p { font-size: 11px }
-  .plotFooter button { padding: 6px }
-  .comparison { order: -1; border-bottom: 1px solid var(--line) }
+
+  .insights, .comparison { order: -1; border-bottom: 1px solid var(--line) }
 }
 @media (max-height: 560px) {
   .workspace article { position: static }
@@ -889,4 +877,85 @@ strong {
   .historicalPlot > g { font-size: 23px }
   .historicalPlot > g > g:nth-child(4n + 3) text:last-child:not(:first-child) { display: none }
   .historicalPlot > g > g > text:first-child { font-size: 19px }
+}
+
+/* Keep the active experiment and its explanation visible together. */
+.insights {
+  border-top: 1px solid var(--line);
+  padding: 14px 20px;
+  max-height: 25dvh;
+  overflow: auto;
+}
+.insights h2, .controlGroup summary, .loaderGroup summary { font-size: 15px; font-weight: 650 }
+.insights p { margin-top: 5px }
+.controlGroup, .loaderGroup { border-top: 1px solid var(--line) }
+.controlGroup summary, .world .controlGroup summary, .loaderGroup summary, .world .loaderGroup summary {
+  padding: 13px 18px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.loaderGroup summary, .world .loaderGroup summary { padding-inline: 0 }
+.controlGroup summary span { float: right; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 22px }
+.controlGroup p { padding: 0 18px 12px; font-size: 14px; color: var(--muted) }
+summary::marker { color: var(--blue) }
+summary:hover { color: var(--blue) }
+.policyChoices { display: grid; grid-template-columns: 1fr 1fr 1fr }
+.policyChoices button:first-child { grid-row: span 2 }
+.policyChoices button:nth-child(4) { border-left: 1px solid var(--line) }
+.workspace .modes button { min-height: 38px }
+.activePolicy { color: var(--blue) }
+.comparison > p { margin: 12px 0 0; color: var(--ink); font-size: 14px }
+.comparison summary { padding-block: 12px }
+.comparison th:first-child { position: sticky; left: 0; background: var(--paper) }
+.comparisonTable { overflow-x: auto }
+.plotFooter .tools { position: static; display: flex }
+.plotFooter .tools button { flex-shrink: 0 }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+.topbar :focus-visible, .modes button[aria-pressed=true]:focus-visible, .loadMarket:focus-visible { outline: 2px solid white; outline-offset: -4px }
+@media (max-width: 860px) {
+  .insights { max-height: none; padding: 10px 16px; border-bottom: 1px solid var(--line) }
+  .insights p, .comparison > p { font-size: 13px }
+  .topbar nav button { min-height: 40px; justify-content: center; flex: 1 }
+  .modeSuffix { display: none }
+  .topbar nav { font-size: 14px }
+  .tools button { width: 36px; height: 36px }
+  .workspace input[type=range] { height: 40px }
+  html:has(.workspace) { scroll-padding-top: min(54dvh, 550px) }
+  .comparison table { font-size: 12px }
+  .comparison :is(th,td) { padding-inline: 3px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}
+.workspace .panelTitle { padding-inline: 12px }
+.workspace .panelTitle h2, .workspace .panelTitle button { font-size: 15px; gap: 5px; white-space: nowrap }
+.world .panelTitle h2 svg { display: none }
+.world .bubble:not(.hoverValue) { max-width: 122px; white-space: normal; text-align: center }
+@media (max-width: 580px) {
+  .world .bubble:not(.hoverValue) { max-width: 94px }
+  .world .marketHeading { gap: 2px 8px; font-size: 12px }
+  .world .marketHeading h2 { font-size: 14px }
+  .world .marketNumbers span { display: block; font-size: 11px }
+  .world .marketNumbers b { font-size: 12px }
+  .workspace .panelTitle button { font-size: 14px }
+  .topbar nav button { font-size: 13px }
+}
+
+.curveKey {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  padding: 6px 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.curveKey span:first-child { color: var(--red) }
+.curveKey span:nth-child(2) { color: var(--green) }
+@media (max-width: 580px) {
+  .curveKey { font-size: 12px; gap: 2px 10px }
+  .workspace.world .canvas { min-height: 196px }
+  .workspace article:has(.tradeStats) { height: max(430px, 54dvh) }
 }

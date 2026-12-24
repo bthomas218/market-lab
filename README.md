@@ -2,6 +2,8 @@
 
 Explore a competitive market in your browser. Drag either shift slider to change the number of units bought or sold at every price. Adjust elasticity to explore how price sensitivity affects the result.
 
+Expand **Elasticity** to adjust price sensitivity and **Graph display** to change curve and guide visibility. Simulation sliders show positive magnitudes for both elasticities. Historical estimates use a negative demand elasticity. The home button resets only the graph view.
+
 ## Run locally
 
 Use Node.js 24 or newer and npm. From the project root run
@@ -95,9 +97,9 @@ Turn the quota off to compare outcomes without losing the slider setting.
 
 ### Real World Market
 
-Select a US market and year, check the sources and elasticity estimates, then load the baseline. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. Reset simulation restores the loaded assumptions. Load another baseline replaces them. The summary shows changes in buyer price, quantity and total welfare relative to the loaded baseline. Expand **Detailed comparison** for all metrics. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit.
+Real World Market opens with US wheat in 2023. Expand **Load another baseline** to change the market, year or estimates. Dashed curves show the calibrated baseline and solid curves show your simulation. Try a demand shift, a policy or open trade. **Restore baseline** restores the loaded assumptions. Load another baseline replaces them. The summary shows changes in buyer price, quantity and total welfare relative to the loaded baseline. The surplus explanation compares consumers and producers with the same baseline. In an open economy, policy insights also compare consumer and producer surplus with unrestricted free trade at the current world price, holding shifts and elasticities fixed. Expand **Detailed comparison** for all metrics. The comparison uses millions of commodity units and millions of USD, with prices in USD per unit.
 
-Choose **Import** on Real World Market even before loading data. Try the [2023 wheat simulation](docs/examples/wheat-2023.json) with a 10% supply reduction. Review the settings and confirm. Reset restores the frozen calibration. Only complete MarketLab v2 exports for bundled US observations from 2021–2023 are supported here. Use Hypothetical Market for v1 files.
+Choose **Import** on Real World Market. Try the [2023 wheat simulation](docs/examples/wheat-2023.json) with a 10% supply reduction. Review the settings and confirm. **Restore baseline** restores the frozen calibration. Only complete MarketLab v2 exports for bundled US observations from 2021–2023 are supported here. Use Hypothetical Market for v1 files.
 
 After loading a valid simulation, **Export** offers PNG, JSON and CSV. JSON always saves sources, assumptions and settings, even when optional results are cleared. The CSV ZIP can also include `marketlab-sources.csv`, `marketlab-assumptions.csv` and `marketlab-comparison.csv`.
 
