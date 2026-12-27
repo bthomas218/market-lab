@@ -1,6 +1,6 @@
 # Economics Tutor and Historical Analyst
 
-Open Tutor on Hypothetical Market. Ask about the current graph or try “Show a $10 tax with inelastic demand and elastic supply.” Scenarios apply immediately. Undo restores the preceding economic controls until another edit. Clear removes chat and Undo history. Switching tabs cancels pending work.
+Open Tutor on Hypothetical Market. Ask about the current graph or try “Show a $10 tax with inelastic demand and elastic supply.” Scenarios apply immediately. Undo restores the preceding economic controls until another edit. Clear conversation removes messages and follow-up context. Undo changes remains available until the next economic edit. Switching tabs cancels pending work.
 
 ## Local setup
 
@@ -54,7 +54,7 @@ The same message, history, body, origin and privacy limits apply. Both assistant
 
 ## AI Economist
 
-The Real World sidebar posts the selected US observation identifier, calibration, economic settings, up to ten recent messages and up to twenty active shock records to `/api/economist`. The worker shares the other assistants’ provider configuration and rate limit. Clear removes conversation and Undo history while keeping current settings.
+The Real World sidebar posts the selected US observation identifier, calibration, economic settings, up to ten recent messages and up to twenty active shock records to `/api/economist`. The worker shares the other assistants’ provider configuration and rate limit. Clear conversation removes messages and follow-up context while keeping current settings and the latest available Undo changes action.
 
 A mild, moderate (default), severe or extreme event shifts a curve by 5%, 10%, 20% or 30% of observed quantity at every price. These are illustrative assumptions, not estimated probabilities or forecasts. Explicit whole percentages are supported within the cumulative ±30% slider range. Policy and trade amounts must match slider increments. Results compare the previous simulation with the new one. The workspace still compares with the frozen historical baseline.
 

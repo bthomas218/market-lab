@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally http://localhost:5173). The simulator runs without credentials. For the optional Hypothetical **Tutor** and Historical **Analyst**, copy `worker/.dev.vars.example` to `worker/.dev.vars`, set `OPENAI_API_KEY`, and restart. OpenAI usage can incur charges. See [AI setup and privacy](docs/COPILOT.md).
+Open the local URL printed by Vite (normally http://localhost:5173). The simulator runs without credentials. For the optional Hypothetical **Tutor**, Historical **Analyst** and Real World **AI Economist**, copy `worker/.dev.vars.example` to `worker/.dev.vars`, set `OPENAI_API_KEY`, and restart. OpenAI usage can incur charges. See [AI setup and privacy](docs/COPILOT.md).
 
 - `npm test` runs frontend and worker tests using Node's test runner.
 - `npm run build` checks TypeScript and creates a production build in `frontend/dist/` and dry-runs the worker build.
@@ -109,7 +109,7 @@ After loading a valid simulation, **Export** offers PNG, JSON and CSV. JSON alwa
 - `frontend/src/components/` contains shared UI.
 - `frontend/src/features/charting/` groups SVG components and graph export utilities.
 - `frontend/src/features/market/` groups market screens and controls in `components/` and observations, simulation state and data exports in `lib/`.
-- `frontend/src/features/copilot/` contains the tutor sidebar and request lifecycle.
+- `frontend/src/features/copilot/` contains the shared chat panel, assistant prompts and request lifecycle.
 - `shared/` holds the solver, simulation parser, and tutor contract.
 - `worker/` handles validation, rate limits and OpenAI requests.
 
