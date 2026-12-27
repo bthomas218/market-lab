@@ -12,6 +12,6 @@
   },
   "devDependencies": {
     "wrangler": "^4",
-    "typescript": "^6"
+    "typescript": "^7"
   }
 }
