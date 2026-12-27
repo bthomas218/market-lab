@@ -82,7 +82,7 @@ The roadmap for the Marketlab application outlines the planned features and impr
 **Phase 6: Deployment and Maintenance**
 
 - [x] Upload code to github
-- [ ] Deploy the application to a public hosting platform
+- [x] Deploy the application to a public hosting platform
 - [x] Implement automated testing and continuous integration
 - [x] Establish a maintenance schedule for updates and bug fixes
 
