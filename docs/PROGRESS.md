@@ -1,14 +1,36 @@
-# Project Progress & Handoff State
+# MarketLab progress and handoff
 
-**2026-12-23 • Phase 5.5** on main, based on Phase 5.3 commit `ad90f6f`.
+**2026-12-27 · Phase 5.6** — Historical Analyst implemented locally. The changes are uncommitted on top of `1082c2e`. Live verification of the latest Analyst fixes remains open.
 
-The worker now renders solver facts alongside qualitative explanations. Offline tests cover structured responses, comparisons, incidence, invalid references and evaluation retries. Legacy replay reproduced 57/60 for Phase 5.2 and 8/45 for Phase 5.3, including one missing explanation on follow-006. Neither archive measures the new prompt.
+## Where the project stands
 
-## Next step
+Phases 1–4 and the [market workspace refinements](WORKSPACE_REVIEW.md) are complete. All three tabs open with a usable chart, share responsive controls and support zoom. Historical Market passes its observed baseline and edited elasticities into Real World Market for policy, trade and welfare comparisons.
 
-Phase 5.4 live passed 55/60. Phase 5.5 offline replay of the same responses passed 57/60 with zero unauthorized edits. The quota condition and negated incidence now pass. Three archived theory replies still contain disallowed fact IDs. New theory requests enforce an empty array in the schema. A new live evaluation requires user authorization. Keep the original 60 prompts and strict scoring. Target at least 95% behavioral accuracy, 100% execution, parameter, outcome and clarification accuracy, zero unauthorized edits and at most two grounding flags. Review numerical and conceptual flags separately. See [AI evaluations](AI_EVALUATIONS.md) for retry costs and offline replay.
+| Tab | Current AI behavior |
+| --- | --- |
+| Hypothetical | Economics Tutor explains the model, previews or applies validated changes and supports Undo. |
+| Historical | Read-only Analyst explains the chart, sources and elasticity assumptions and compares years for the selected commodity. |
+| Real World | Manual simulation is available. The AI Economist is the remaining Phase 5 feature. |
 
-### Evaluation evidence
+## Historical Analyst handoff
+
+- The chart and worker share 15 US observations across five commodities from 2021–2023 in `shared/observations.ts`. The browser sends market, year and signed elasticities. The worker looks up observations and uses `shared/analyst.ts` for calculations and source links.
+- `POST /api/analyst` shares the Tutor’s request protections and rate limit. The assistants share a chat panel and keep separate histories. Year and elasticity changes preserve context. Commodity changes clear Analyst history. Chart and tab changes cancel pending work.
+- **Source fix.** The model previously saw figures without agency labels. The source starter now reads the catalog directly. Follow-ups receive source labels, and the worker checks for contradictory claims about missing sources.
+- **Comparison fix.** Rejected explanations previously left only a numeric summary. Two-year comparisons now describe recorded changes in prose. The fallback explains a possible economic mechanism, and why questions also suggest evidence to investigate. Review prompt and validation behavior in `worker/src/orchestration/analyst.ts`. These checks remain heuristic.
+
+## Verification and next steps
+
+1. Run `npm test` and `npm run build` from the root. Both passed locally. Offline tests mock provider calls. Chromium checks with mocked replies covered both themes at 360, 390, 768, 1024 and 1440px, keyboard dismissal, context changes and delayed replies.
+2. With explicit authorization for billable calls, check the latest Analyst behavior against a live provider. Ask “Where does this data come from?” on wheat, then ask which agency supplied it. Expect USDA NASS and matching links. On gasoline, compare 2022 and 2023 and ask why prices changed. Expect a price decline of about 10.45%, a rise of about 1.53% in product supplied, and a plausible explanation that acknowledges uncertainty. Check EIA citations and the consumption proxy label.
+3. Check reverse-year requests before broadening comparisons. The current two-year summary sorts years chronologically even when the user requests the opposite direction.
+4. Plan the Real World AI Economist next. Keep simulation actions separate from the read-only Analyst. Phase 6 deployment, CI and maintenance remain open in the [roadmap](ROADMAP.md).
+
+See [Copilot](COPILOT.md) for setup and privacy and [AI evaluations](AI_EVALUATIONS.md) for offline replay and live evaluation costs.
+
+## Historical Tutor evaluation evidence
+
+The Phase 5.5 live run supersedes the earlier 57/60 offline replay. It achieved 100% execution, parameter and outcome accuracy with zero unauthorized edits. The sole failure was a false positive in the tariff explanation check. These scores apply only to the Hypothetical Tutor.
 
 | Run | Local JSON filename | Strict | Behavioral | Key finding |
 | --- | --- | --- | --- | --- |
@@ -16,5 +38,4 @@ Phase 5.4 live passed 55/60. Phase 5.5 offline replay of the same responses pass
 | 5.2 live | 1797990545407.json | 50/60 | 52/60 | 100% execution, one unauthorized edit |
 | 5.3 live | 1797991662412.json | 8/45 | 8/45 | 36 grounding flags, one error, incomplete |
 | 5.4 live | 1798044331252.json | 55/60 | 55/60 | Five grounding flags, no provider errors |
-
-The first three used `gpt-5.4-mini`. In 5.3, intent was 100%, execution and parameters 97.06%, and benchmark outcomes 100% on attempted cases. No unauthorized edits were observed. The runner caught a generic error on `follow-006` after computing correct results. No HTTP status or root cause was captured.
+| 5.5 live | 1798045019580.json | 59/60 | 59/60 | One grounding flag, no provider errors |

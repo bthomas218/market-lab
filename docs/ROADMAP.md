@@ -59,8 +59,8 @@ The roadmap for the Marketlab application outlines the planned features and impr
 - [x] Implement natural-language simulation controls
 - [ ] Context-aware functionality depending on the active tab
   - [x] Hypothetical: AI tutor explaining economic concepts and providing guidance on using the simulation
-  - [ ] Historical: AI analyst providing insights and analysis based on historical data
-  - [ ] Real World AI: AI Economic Analyst that can simulate economic scenarios based on user input
+  - [x] Historical: AI analyst providing insights and analysis based on historical data
+  - [ ] Real World AI: AI Economist that can simulate economic scenarios based on user input
 
 ### Market workspace refinement
 

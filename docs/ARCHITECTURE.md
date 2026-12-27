@@ -80,7 +80,7 @@ MarketWorkspace shares the controls, chart and optional details layout across al
 
 ## Historical Market
 
-A separate screen loads validated US snapshots from frontend/src/features/market/lib/observations.ts. Each preset indexes prices and quantities by year starting in 2021. USDA Crop Production 2023 Summary (pages 10, 24 and 51) reports thousands of bushels. Crop Values summaries (page 8) give marketing year prices. EIA annual quantities are thousands of barrels. Multiply gasoline by 42 gallons per barrel and divide all quantities by 1,000 to display millions. Prices are nominal USD.
+A separate screen loads validated US snapshots from shared/observations.ts. Each preset indexes prices and quantities by year starting in 2021. USDA Crop Production 2023 Summary (pages 10, 24 and 51) reports thousands of bushels. Crop Values summaries (page 8) give marketing year prices. EIA annual quantities are thousands of barrels. Multiply gasoline by 42 gallons per barrel and divide all quantities by 1,000 to display millions. Prices are nominal USD.
 
 The optional second argument to solve supplies the observed anchor. Zero shifts and the absolute values of signed elasticity inputs give slopes of magnitude |E|Q/P. The screen shares SVG graph paper and uses local axes centered on the anchor. Estimates apply only at that point. Crop defaults and gasoline supply are illustrative. Energy research estimates are proxies across years. The snapshot catalog is independent of simulation file formats.
 
@@ -156,3 +156,7 @@ The Hono route delegates to worker/src/orchestration/. A structured plan identif
 Phase 5.2 resolves complete control requests locally before calling the semantic planner. Both paths converge on validatePlan and execute. The optional lastParameter is derived from confirmed before and after settings in React. The worker never accepts an independent client-provided prior value. Evaluation traces stay internal.
 
 The explanation stage derives an allowlist of formatted facts and direction labels from the shared solver. The worker checks model prose before returning it and retains fallback diagnostics only in the internal evaluation trace. The React client owns graph confirmation. Offline replay substitutes archived responses for the OpenAI transport.
+
+### Historical Analyst
+
+The Historical chart and Analyst read the same loaded observation. The worker resolves its identity from the shared catalog, computes historical facts and signed quantity responses with the shared solver, and requests one structured interpretation. Only catalog links and calculated fact lines accompany the checked prose. This route has no command execution or access to simulation state. Both assistants share the panel and HTTP protections while keeping separate conversation hooks.

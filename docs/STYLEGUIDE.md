@@ -42,3 +42,7 @@ action. Keep cancellation visible and show validation errors inside the dialog.
 ### Economics Tutor
 
 Dock the 350px panel to the right on wide screens. Below 1300px use an overlay capped at viewport width. Use panel and paper theme variables, blue actions, and labeled plain-text conversation turns. Keep the composer visible while history scrolls. Show pending and retry states in the conversation and place Undo beside the relevant change.
+
+### Historical Analyst
+
+Reuse the Tutor panel layout and keyboard behavior. Show the commodity, country and year above the log. Mark changes to year and estimates between turns. Keep calculated facts on separate lines and underline source links. Only Tutor offers Undo.

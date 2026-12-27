@@ -1,3 +1,4 @@
+import { Analyst } from "../../copilot/components/Analyst";
 import { observedNumber as fmt } from "../lib/feedback";
 import { MarketWorkspace } from "./MarketWorkspace";
 import { useState } from "react";
@@ -142,9 +143,11 @@ export function MarketLoader({loaded, load, simulate}: {
   );
 }
 
-export function RealMarket({ simulate }: { simulate: (row: MarketObservation) => void }) {
+export function RealMarket({ simulate, active, open, close }: { active:boolean; open:boolean; close:()=>void; simulate: (row: MarketObservation) => void }) {
   const [loaded, load] = useState(() => lookup("Wheat", 2023)!);
   return (
+    <>
+    <Analyst key={loaded.market} row={loaded} {...{active,open,close}} />
     <MarketWorkspace mode="real" controls={
       <div className="p-5 space-y-4">
         <h2>Historical Market</h2>
@@ -153,7 +156,7 @@ export function RealMarket({ simulate }: { simulate: (row: MarketObservation) =>
       </div>
     }>
       <Plot key={loaded.market + loaded.year} row={loaded} />
-    </MarketWorkspace>
+    </MarketWorkspace></>
   );
 }
 

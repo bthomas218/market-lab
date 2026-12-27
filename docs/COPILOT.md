@@ -1,4 +1,4 @@
-# Economics Tutor
+# Economics Tutor and Historical Analyst
 
 Open Tutor on Hypothetical Market. Ask about the current graph or try “Show a $10 tax with inelastic demand and elastic supply.” Scenarios apply immediately. Undo restores the preceding economic controls until another edit. Clear removes chat and Undo history. Switching tabs cancels pending work.
 
@@ -43,3 +43,11 @@ A request such as “Set a tariff” asks for the missing amount before any mode
 The solver provides proposed values and changes relative to a labeled benchmark. When a tariff or quota opens trade, the comparison starts with that market without the new restriction. When editing an active policy, the comparison starts with the previous settings. The summary distinguishes desired demand and supply from actual consumption and production.
 
 The internal explainer returns qualitative `text` and `factIds` that prioritize solver lines in the full summary. Theory requests expose no selectable facts and require an empty list in both the provider schema and worker validation. Tariff guidance distinguishes domestic and world prices from the common price domestic buyers and sellers face. The worker rejects unknown IDs and digits or currency and percentage symbols in prose. It formats prices, quantities and signed changes directly from the solver. It also checks common phrases about changes, quota binding, foreign prices and whether the graph was updated. It falls back to calculated results when a claim cannot be verified. These are language heuristics. They can reject valid phrasing and miss paraphrased errors.
+
+## Historical Analyst
+
+Open Analyst on Historical Market and try “Compare 2022 and 2023” or “Why might prices have changed?” The Analyst explains one US commodity at a time using the bundled 2021–2023 observations. Possible causes are hypotheses. The data cannot identify a particular event or establish causation. Use **Simulate this market** for experiments.
+
+POST /api/analyst accepts message, history and context. Context contains market, year, signed demand and supply elasticities. Each history line includes its own context. Changing commodities clears the conversation. Changing years or estimates preserves earlier turns and cancels pending requests. Switching tabs also cancels pending work.
+
+The same message, history, body, origin and privacy limits apply. Both assistants share the rate limit. The source starter reads directly from the catalog without a provider call. A normal Analyst request sends recent messages, chart contexts, source labels, reporting period and calculated facts to OpenAI with storage disabled. The response includes type (answer, clarification or refusal), text, facts and sources. The worker supplies numbers and source links. Heuristic prose checks can miss errors or replace valid explanations with a factual summary.

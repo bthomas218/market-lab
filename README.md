@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally http://localhost:5173). The simulator runs without credentials. For the optional Hypothetical **Tutor**, copy `worker/.dev.vars.example` to `worker/.dev.vars`, set `OPENAI_API_KEY`, and restart. OpenAI usage can incur charges. See [Tutor setup and privacy](docs/COPILOT.md).
+Open the local URL printed by Vite (normally http://localhost:5173). The simulator runs without credentials. For the optional Hypothetical **Tutor** and Historical **Analyst**, copy `worker/.dev.vars.example` to `worker/.dev.vars`, set `OPENAI_API_KEY`, and restart. OpenAI usage can incur charges. See [AI setup and privacy](docs/COPILOT.md).
 
 - `npm test` runs frontend and worker tests using Node's test runner.
 - `npm run build` checks TypeScript and creates a production build in `frontend/dist/` and dry-runs the worker build.

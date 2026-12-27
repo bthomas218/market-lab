@@ -57,7 +57,7 @@ function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:R
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           {files}
-          {!real && <button className="tutorToggle" onClick={toggle}>Tutor</button>}
+          {real!==2 && <button className="tutorToggle" onClick={toggle}>{real===1?"Analyst":"Tutor"}</button>}
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
@@ -168,6 +168,7 @@ function Results({ outcome: o }: { outcome: Outcome }) {
 }
 
 export function MarketApp() {
+  const [analyst,setAnalyst]=useState(false);
   const [open,setOpen]=useState(false);
   const [real,setReal]=useState(0);
   const [scenario, setScenario] = useState(defaults);
@@ -198,12 +199,12 @@ export function MarketApp() {
     restoreWorld={value=>{setWorld(value);setTheme(value.display.theme)}}/>;
   return (
     <>
-      <Header toggle={()=>setOpen(!open)} files={files} real={real} setReal={mode => {
+      <Header toggle={()=>real===1?setAnalyst(!analyst):setOpen(!open)} files={files} real={real} setReal={mode => {
         if (mode === 2 && !world) setWorld(createWorld(lookup("Wheat", 2023)!, theme));
         setReal(mode);
       }} restore={restore} sim={sim} />
       <Tutor active={real===0} open={open} close={()=>setOpen(false)} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
-      <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket simulate={row => {
+      <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket active={real===1} open={analyst} close={()=>setAnalyst(false)} simulate={row => {
         if (world && !window.confirm("Replace the current Real World simulation with this market?")) return;
         setWorld(createWorld(row, theme));
         setReal(2);

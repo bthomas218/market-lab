@@ -49,3 +49,7 @@ npm run eval:replay -- worker/evals/reports/1797990545407.json
 Replay replaces provider calls with archived plans and explanations. Version 1 reports replay structured explanations directly. Older reports exercise the legacy numeric validator. For rejected legacy answers it uses the discarded model text when available. For accepted answers it separates prose from the saved solver summary using known section headings. It reports missing responses as unavailable. Reports store final plans only, so replay cannot reproduce intermediate attempts, evaluate new prompt wording or estimate live performance. No API key or provider requests are involved.
 
 The original 60 live cases and strict scoring rules remain unchanged. The additional offline grounding tests exercise incomplete requests, numeric substitutions, binding status, scenario comparisons and false execution claims. Live reports record the reason for each fallback in actual.groundingIssue.
+
+## Historical Analyst
+
+Run npm test for the offline Analyst regression cases in worker/tests/analyst.test.ts and worker/tests/fixtures/analyst.ts. They exercise catalog calculations, comparisons, follow-ups, scope, invalid claims and provider errors. The live Tutor evaluation scores do not cover the Analyst.
