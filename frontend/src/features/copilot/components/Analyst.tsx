@@ -12,16 +12,31 @@ export function Analyst({row,active,open,close}:{
   return <ChatPanel {...chat} {...{active,open,close}} name="Analyst" title="Historical Analyst"
     subtitle={<p>{market} · United States · {year}</p>}
     intro="Ask about observed prices and quantities, compare years, or explore how elasticity shapes the estimated curves."
-    prompts={["Explain this chart.", "Compare "+market+" in "+other+" and "+year+".",
-      "Why might prices have changed between "+other+" and "+year+"?",
-      "How do these elasticity estimates affect the curves?", "Where does this data come from?"]}
+    thinking="Reviewing the historical data…"
+    prompts={[
+      {label:"Explain this chart",message:"Explain this chart."},
+      {label:`Compare ${other} and ${year}`,message:`Compare ${market} in ${other} and ${year}.`},
+      {label:"Why did prices change?",message:`Why might prices have changed between ${other} and ${year}?`},
+      {label:"How does elasticity affect the curves?",message:"How do these elasticity estimates affect the curves?"},
+      {label:"Where does this data come from?"}
+    ]}
     extra={i=>{
       const {reply,context:before}=chat.lines[i];
       const next=chat.lines[i+1]?.context??context;
+      const changes=[
+        before.year!==next.year&&`${before.year} → ${next.year}`,
+        before.demand!==next.demand&&`Demand elasticity ${before.demand} → ${next.demand}`,
+        before.supply!==next.supply&&`Supply elasticity ${before.supply} → ${next.supply}`
+      ].filter(Boolean);
       return <>
-        {reply?.facts.map(f=><p key={f.id} className="mt-2 font-medium">{f.text}</p>)}
-        {reply?.sources.map(s=><a key={s.url} className="block underline" href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a>)}
-        {JSON.stringify(before)!==JSON.stringify(next)&&<p className="mt-3 border-t pt-2">Chart changed · {before.year} → {next.year} · Demand {next.demand} · Supply {next.supply}</p>}
+        {!!reply?.facts.length&&<ul className="chatFacts">
+          {reply.facts.map(f=><li key={f.id}>{f.text}</li>)}
+        </ul>}
+        {!!reply?.sources.length&&<div className="chatSources">
+          <strong>Sources</strong>
+          {reply.sources.map(s=><a key={s.url} className="block underline" href={s.url} target="_blank" rel="noreferrer">{s.label} ↗</a>)}
+        </div>}
+        {!!changes.length&&<p className="chatContext">Chart changed · {changes.join(" · ")}</p>}
       </>;
     }}/>;
 }
