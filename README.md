@@ -1,5 +1,7 @@
 # MarketLab
 
+[Open MarketLab](https://marketlab.bradythomas690.workers.dev)
+
 Explore a competitive market in your browser. Drag either shift slider to change the number of units bought or sold at every price. Adjust elasticity to explore how price sensitivity affects the result.
 
 Expand **Elasticity** to adjust price sensitivity and **Graph display** to change curve and guide visibility. Simulation sliders show positive magnitudes for both elasticities. Historical estimates use a negative demand elasticity. The home button resets only the graph view.
