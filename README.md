@@ -146,3 +146,9 @@ Run `npm test` for offline regression tests or `npm run eval:ai -- --list` to br
 ### Real World AI Economist
 
 Open Real World Market and choose AI Economist. Try “How would a drought affect this market?” on wheat, then “Make it severe.” Changes apply immediately. Undo restores the previous settings. The model uses bundled observations and illustrative shocks. See [Copilot](docs/COPILOT.md) for assumptions and privacy.
+
+### Deployment and maintenance
+
+[![CI](https://github.com/bthomas218/market-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/bthomas218/market-lab/actions/workflows/ci.yml)
+
+After building, run `bash scripts/check-production.sh` to test the packaged app locally. Releases run manually from GitHub Actions on main. See the [release and maintenance guide](docs/MAINTENANCE.md).
