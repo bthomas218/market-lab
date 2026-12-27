@@ -26,7 +26,7 @@ import { MarketControls } from "./MarketControls";
 import { WorldMarket, createWorld } from "./WorldMarket";
 import type { WorldSimulation } from "../lib/worldSimulation";
 const tabs = ["Hypothetical Market", "Historical Market", "Real World Market"];
-function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:React.ReactNode;real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
+function Header({launcher,expanded,toggle,real,setReal,sim,restore,files}:{launcher:React.Ref<HTMLButtonElement>;expanded:boolean;toggle:()=>void;files:React.ReactNode;real:number;setReal:(v:number)=>void;sim:Simulation;restore:(s:Simulation)=>void}) {
   const dark=sim.display.theme==="dark";
   const guide = useRef<HTMLDialogElement>(null);
 
@@ -58,7 +58,7 @@ function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:R
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           {files}
-          <button className="tutorToggle" onClick={toggle}>{real===2?"AI Economist":real===1?"Analyst":"Tutor"}</button>
+          <button ref={launcher} aria-expanded={expanded} aria-controls={expanded?"copilot-chat":undefined} className="tutorToggle" onClick={toggle}>{real===2?"AI Economist":real===1?"Analyst":"Tutor"}</button>
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
@@ -175,6 +175,13 @@ export function MarketApp() {
   const [analyst,setAnalyst]=useState(false);
   const [open,setOpen]=useState(false);
   const [real,setReal]=useState(0);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const expanded = real === 2 ? economist : real === 1 ? analyst : open;
+  const setExpanded = real === 2 ? setEconomist : real === 1 ? setAnalyst : setOpen;
+  function closeChat() {
+    setExpanded(false);
+    launcher.current?.focus({preventScroll:true});
+  }
   const [scenario, setScenario] = useState(defaults);
   const [original, setOriginal] = useState(true);
   const [guides, setGuides] = useState(true);
@@ -203,13 +210,13 @@ export function MarketApp() {
     restoreWorld={value=>{replaceWorld(value);setTheme(value.display.theme)}}/>;
   return (
     <>
-      <Header toggle={()=>real===2?setEconomist(!economist):real===1?setAnalyst(!analyst):setOpen(!open)} files={files} real={real} setReal={mode => {
+      <Header launcher={launcher} expanded={expanded} toggle={()=>setExpanded(!expanded)} files={files} real={real} setReal={mode => {
         if (mode === 2 && !world) setWorld(createWorld(lookup("Wheat", 2023)!, theme));
         setReal(mode);
       }} restore={restore} sim={sim} />
-      {world&&<Economist key={session} world={world} set={setWorld} active={real===2} open={economist} close={()=>setEconomist(false)} />}
-      <Tutor active={real===0} open={open} close={()=>setOpen(false)} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
-      <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket active={real===1} open={analyst} close={()=>setAnalyst(false)} simulate={row => {
+      {world&&<Economist key={session} world={world} set={setWorld} active={real===2} open={economist} close={closeChat} />}
+      <Tutor active={real===0} open={open} close={closeChat} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
+      <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket active={real===1} open={analyst} close={closeChat} simulate={row => {
         if (world && !window.confirm("Replace the current Real World simulation with this market?")) return;
         replaceWorld(createWorld(row, theme));
         setReal(2);

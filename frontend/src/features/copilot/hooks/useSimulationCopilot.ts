@@ -46,7 +46,7 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
     setLines([...history,{role:"user",content:message}]);
     try{
       const recent=history.slice(-10).map(line=>({...line,content:line.content.slice(0,4000)}));
-      const parameter=undo?.after===key?lastParameter(undo.before,sim):undefined;
+      const parameter=undo?.after===key && undo.index>=0?lastParameter(undo.before,sim):undefined;
       const question={message,sim,history:recent,lastParameter:parameter};
       while(recent.length && new Blob([JSON.stringify(question)]).size>32768) recent.shift();
       const reply=await ask(question,controller.signal);
@@ -70,12 +70,15 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
     }
   }
   function revert(){
-    if(!undo||key!==undo.after)return;
+    if(!undo||pending||key!==undo.after)return;
+    setError("");
     restore({...undo.before,display:sim.display});
     setUndo(undefined);
     setLines(list=>[...list,{role:"assistant",content:"Changes undone."}]);
   }
   return {lines,pending,error,send,revert,undo,clear(){
-    cancel();setLines([]);setUndo(undefined);setError("");
+    cancel();setLines([]);setError("");
+    // Detach Undo from the transcript and forget the conversational parameter.
+    setUndo(previous=>previous && {...previous,index:-1});
   }};
 }

@@ -91,7 +91,8 @@ export function useEconomist(world: WorldSimulation, active: boolean, set: (w: W
       cancel();
       setLines([]);
       setError("");
-      setUndo(undefined);
+      // Undo remains available, but cannot restore cleared conversation events.
+      setUndo((previous) => previous && { ...previous, index: -1, events: [] });
       setEvents([]);
     },
   };
