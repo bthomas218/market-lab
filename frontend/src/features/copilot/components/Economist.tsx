@@ -20,7 +20,7 @@ export function Economist({
   return (
     <ChatPanel
       {...chat}
-      {...{ active, open, close }}
+      {...{ active, open, close, detachedUndo: chat.undoIndex === -1 ? chat.revert : undefined }}
       name="Economist"
       title="AI Economist"
       subtitle={
@@ -29,25 +29,27 @@ export function Economist({
         </p>
       }
       intro="Describe an event to update the chart immediately. You can undo the last change. Scenarios are illustrative, not forecasts."
+      thinking="Analyzing the market scenario…"
       prompts={[
-        unit === "bushel" ? "How would a drought affect this market?" : "What if production were disrupted?",
-        "What if demand rose by 15%?",
-        "How would more elastic supply affect this market? Explain only.",
+        unit === "bushel"
+          ? { label: "Simulate a drought", message: "How would a drought affect this market?", updatesChart: true }
+          : { label: "Simulate a production disruption", message: "What if production were disrupted?", updatesChart: true },
+        { label: "Increase demand by 15%", message: "What if demand rose by 15%?", updatesChart: true },
+        { label: "Explain more elastic supply", message: "How would more elastic supply affect this market? Explain only." },
       ]}
-      extra={(i) => (
-        <>
-          {chat.lines[i].reply?.facts?.map((f) => (
-            <p key={f} className="mt-2 font-medium">
-              {f}
-            </p>
-          ))}
+      extra={(i) => {
+        const facts = chat.lines[i].reply?.facts;
+        return <>
+          {!!facts?.length && <ul className="chatFacts">
+            {facts.map(f => <li key={f}>{f}</li>)}
+          </ul>}
           {chat.undoIndex === i && (
             <button disabled={chat.pending} onClick={chat.revert}>
-              Undo
+              Undo changes
             </button>
           )}
-        </>
-      )}
+        </>;
+      }}
     />
   );
 }

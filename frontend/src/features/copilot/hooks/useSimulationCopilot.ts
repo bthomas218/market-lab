@@ -10,13 +10,13 @@ function economicKey(sim:Simulation){
 }
 
 export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void,active:boolean){
-  const [lines,setLines]=useState<Line[]>([]);
+  const [lines,setLines]=useState<(Line & {changes?:string[]})[]>([]);
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   const [undo,setUndo]=useState<{before:Simulation;after:string;index:number}>();
   const request=useRef<AbortController|null>(null);
   const key=economicKey(sim);
-  const applying=useRef<{before:Simulation;after:string;index:number;content:string} | null>(null);
+  const applying=useRef<{before:Simulation;after:string;index:number;content:string;changes:string[]} | null>(null);
   function cancel(){
     request.current?.abort();
     request.current=null;
@@ -28,7 +28,7 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
       applying.current=null;
       if(active && key===change.after){
         setUndo(change);
-        setLines(list=>[...list,{role:"assistant",content:change.content}]);
+        setLines(list=>[...list,{role:"assistant",content:change.content,changes:change.changes}]);
       }else setError("Graph update could not be confirmed.");
     }
     if(!change && undo && undo.after!==key) setUndo(undefined);
@@ -45,7 +45,10 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
     setError("");
     setLines([...history,{role:"user",content:message}]);
     try{
-      const recent=history.slice(-10).map(line=>({...line,content:line.content.slice(0,4000)}));
+      const recent=history.slice(-10).map(({role,content,changes})=>({
+        role,
+        content:(changes?"Applied · "+changes.join(" · ")+"\n\n"+content:content).slice(0,4000)
+      }));
       const parameter=undo?.after===key?lastParameter(undo.before,sim):undefined;
       const question={message,sim,history:recent,lastParameter:parameter};
       while(recent.length && new Blob([JSON.stringify(question)]).size>32768) recent.shift();
@@ -55,9 +58,9 @@ export function useSimulationCopilot(sim:Simulation,restore:(s:Simulation)=>void
       if(reply.type==="simulation"){
         const next=applyCommand(sim,reply.command);
         const summary=changes(sim,next);
-        if(summary){
+        if(summary.length){
           applying.current={before:sim,after:economicKey(next),index:history.length+1,
-            content:"Applied · "+summary+"\n\n"+content};
+            content,changes:summary};
           restore(next);
           return;
         }
