@@ -1,3 +1,4 @@
+import {Economist} from "../../copilot/components/Economist";
 import { tradeFeedback } from "../lib/feedback";
 import { lookup } from "../lib/observations";
 import { MarketWorkspace } from "./MarketWorkspace";
@@ -57,7 +58,7 @@ function Header({toggle,real,setReal,sim,restore,files}:{toggle:()=>void;files:R
         </div>
         <div className="flex items-center gap-3 sm:gap-5">
           {files}
-          {real!==2 && <button className="tutorToggle" onClick={toggle}>{real===1?"Analyst":"Tutor"}</button>}
+          <button className="tutorToggle" onClick={toggle}>{real===2?"AI Economist":real===1?"Analyst":"Tutor"}</button>
           <button
             aria-label={dark ? "Light mode" : "Dark mode"}
             className="theme"
@@ -168,6 +169,9 @@ function Results({ outcome: o }: { outcome: Outcome }) {
 }
 
 export function MarketApp() {
+  const [economist,setEconomist]=useState(false);
+  const [session,newSession]=useState(0);
+  function replaceWorld(value:WorldSimulation){newSession(n=>n+1);setWorld(value);}
   const [analyst,setAnalyst]=useState(false);
   const [open,setOpen]=useState(false);
   const [real,setReal]=useState(0);
@@ -196,21 +200,22 @@ export function MarketApp() {
   const sim={trade,scenario,policy:limit,display:{view,theme,originalCurves:original,equilibriumGuides:guides}};
   const files=real===1 ? null : <FileDialogs key={real} sim={sim} restore={restore}
     real={real===2} world={world && {...world,display:{...world.display,theme}}}
-    restoreWorld={value=>{setWorld(value);setTheme(value.display.theme)}}/>;
+    restoreWorld={value=>{replaceWorld(value);setTheme(value.display.theme)}}/>;
   return (
     <>
-      <Header toggle={()=>real===1?setAnalyst(!analyst):setOpen(!open)} files={files} real={real} setReal={mode => {
+      <Header toggle={()=>real===2?setEconomist(!economist):real===1?setAnalyst(!analyst):setOpen(!open)} files={files} real={real} setReal={mode => {
         if (mode === 2 && !world) setWorld(createWorld(lookup("Wheat", 2023)!, theme));
         setReal(mode);
       }} restore={restore} sim={sim} />
+      {world&&<Economist key={session} world={world} set={setWorld} active={real===2} open={economist} close={()=>setEconomist(false)} />}
       <Tutor active={real===0} open={open} close={()=>setOpen(false)} sim={sim} restore={s=>{setScenario(s.scenario);setTrade({...tradeDefaults,...s.trade});setLimit(s.policy);}} />
       <Activity mode={real === 1 ? "visible" : "hidden"}><RealMarket active={real===1} open={analyst} close={()=>setAnalyst(false)} simulate={row => {
         if (world && !window.confirm("Replace the current Real World simulation with this market?")) return;
-        setWorld(createWorld(row, theme));
+        replaceWorld(createWorld(row, theme));
         setReal(2);
         window.scrollTo(0, 0);
       }}/></Activity>
-      <Activity mode={real === 2 ? "visible" : "hidden"}><WorldMarket state={world} set={setWorld} theme={theme}/></Activity>
+      <Activity mode={real === 2 ? "visible" : "hidden"}><WorldMarket state={world} set={value=>value.anchor!==world?.anchor?replaceWorld(value):setWorld(value)} theme={theme}/></Activity>
       {real === 0 && <MarketWorkspace mode="hypothetical" controls={<>
           <MarketControls scenario={scenario} setScenario={setScenario}
             trade={trade} setTrade={setTrade} quotaBinding={t?.quotaBinding}

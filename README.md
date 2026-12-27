@@ -142,3 +142,7 @@ These scores describe individual runs on synthetic prompts. They do not measure 
 ### Tutor evaluations
 
 Run `npm test` for offline regression tests or `npm run eval:ai -- --list` to browse the cases. Use `npm run eval:replay -- <report-path>` to check archived responses offline. Replay cannot test a new prompt against the live model. See [AI evaluations](docs/AI_EVALUATIONS.md) for scoring details and optional paid runs.
+
+### Real World AI Economist
+
+Open Real World Market and choose AI Economist. Try “How would a drought affect this market?” on wheat, then “Make it severe.” Changes apply immediately. Undo restores the previous settings. The model uses bundled observations and illustrative shocks. See [Copilot](docs/COPILOT.md) for assumptions and privacy.

@@ -1,5 +1,9 @@
 # MarketLab progress and handoff
 
+**Phase 5.7** — Real World AI Economist implemented locally. Offline fixtures cover scenario changes and mocked provider responses. Live provider behavior remains unverified.
+
+## Previous handoff
+
 **2026-12-27 · Phase 5.6** — Historical Analyst implemented locally. The changes are uncommitted on top of `1082c2e`. Live verification of the latest Analyst fixes remains open.
 
 ## Where the project stands
@@ -10,7 +14,7 @@ Phases 1–4 and the [market workspace refinements](WORKSPACE_REVIEW.md) are com
 | --- | --- |
 | Hypothetical | Economics Tutor explains the model, previews or applies validated changes and supports Undo. |
 | Historical | Read-only Analyst explains the chart, sources and elasticity assumptions and compares years for the selected commodity. |
-| Real World | Manual simulation is available. The AI Economist is the remaining Phase 5 feature. |
+| Real World | AI Economist applies illustrative scenarios with solver comparisons and Undo. |
 
 ## Historical Analyst handoff
 
@@ -24,7 +28,7 @@ Phases 1–4 and the [market workspace refinements](WORKSPACE_REVIEW.md) are com
 1. Run `npm test` and `npm run build` from the root. Both passed locally. Offline tests mock provider calls. Chromium checks with mocked replies covered both themes at 360, 390, 768, 1024 and 1440px, keyboard dismissal, context changes and delayed replies.
 2. With explicit authorization for billable calls, check the latest Analyst behavior against a live provider. Ask “Where does this data come from?” on wheat, then ask which agency supplied it. Expect USDA NASS and matching links. On gasoline, compare 2022 and 2023 and ask why prices changed. Expect a price decline of about 10.45%, a rise of about 1.53% in product supplied, and a plausible explanation that acknowledges uncertainty. Check EIA citations and the consumption proxy label.
 3. Check reverse-year requests before broadening comparisons. The current two-year summary sorts years chronologically even when the user requests the opposite direction.
-4. Plan the Real World AI Economist next. Keep simulation actions separate from the read-only Analyst. Phase 6 deployment, CI and maintenance remain open in the [roadmap](ROADMAP.md).
+4. Check Economist intent selection and explanations with an authorized live evaluation. Phase 6 deployment, CI and maintenance remain open in the [roadmap](ROADMAP.md).
 
 See [Copilot](COPILOT.md) for setup and privacy and [AI evaluations](AI_EVALUATIONS.md) for offline replay and live evaluation costs.
 

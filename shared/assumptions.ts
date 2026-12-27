@@ -10,3 +10,5 @@ export const model_assumptions = {
   trade:"Only when open. Imports cost world price plus tariff unless quota binds. Exports receive world price. Imports can fall to zero.",
   welfare:"Quota rent included. Open market deadweight loss compares to unrestricted free trade."
 };
+
+export const illustrativeShifts = {mild:5, moderate:10, severe:20, extreme:30} as const;

@@ -1,3 +1,4 @@
+import {economist,validateEconomist} from "./orchestration/economist.ts";
 import {Hono} from "hono";
 import {analyse,validateAnalyst} from "./orchestration/analyst.ts";
 import {route,chatRoute} from "./routes/tutor.ts";
@@ -5,4 +6,5 @@ const app=new Hono();
 app.get("/api/health",c=>c.json({ok:true}));
 app.route("/api/tutor",route);
 app.route("/api/analyst",chatRoute("Analyst",validateAnalyst,analyse));
+app.route("/api/economist",chatRoute("Economist",validateEconomist,economist));
 export default app;

@@ -160,3 +160,7 @@ The explanation stage derives an allowlist of formatted facts and direction labe
 ### Historical Analyst
 
 The Historical chart and Analyst read the same loaded observation. The worker resolves its identity from the shared catalog, computes historical facts and signed quantity responses with the shared solver, and requests one structured interpretation. Only catalog links and calculated fact lines accompany the checked prose. This route has no command execution or access to simulation state. Both assistants share the panel and HTTP protections while keeping separate conversation hooks.
+
+### Real World Economist
+
+The browser and worker share world simulation, file control validation and Economist command execution in shared/. POST /api/economist resolves catalog data, requests a structured scenario plan and qualitative mechanism, checks requested controls and runs the solver before producing comparisons. The browser validates and solves the batch again before applying it atomically. The Historical Analyst remains read-only. Manual controls remain available offline.

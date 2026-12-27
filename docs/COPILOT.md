@@ -51,3 +51,13 @@ Open Analyst on Historical Market and try “Compare 2022 and 2023” or “Why 
 POST /api/analyst accepts message, history and context. Context contains market, year, signed demand and supply elasticities. Each history line includes its own context. Changing commodities clears the conversation. Changing years or estimates preserves earlier turns and cancels pending requests. Switching tabs also cancels pending work.
 
 The same message, history, body, origin and privacy limits apply. Both assistants share the rate limit. The source starter reads directly from the catalog without a provider call. A normal Analyst request sends recent messages, chart contexts, source labels, reporting period and calculated facts to OpenAI with storage disabled. The response includes type (answer, clarification or refusal), text, facts and sources. The worker supplies numbers and source links. Heuristic prose checks can miss errors or replace valid explanations with a factual summary.
+
+## AI Economist
+
+The Real World sidebar posts the selected US observation identifier, calibration, economic settings, up to ten recent messages and up to twenty active shock records to `/api/economist`. The worker shares the other assistants’ provider configuration and rate limit. Clear removes conversation and Undo history while keeping current settings.
+
+A mild, moderate (default), severe or extreme event shifts a curve by 5%, 10%, 20% or 30% of observed quantity at every price. These are illustrative assumptions, not estimated probabilities or forecasts. Explicit whole percentages are supported within the cumulative ±30% slider range. Policy and trade amounts must match slider increments. Results compare the previous simulation with the new one. The workspace still compares with the frozen historical baseline.
+
+Use Undo before another economic edit. Manual shift edits discard event tracking for that curve. Loading, importing or restoring a market starts a fresh conversation. Chat history is excluded from exports.
+
+The worker handles common percentage shifts, crop droughts and directional elasticity requests directly. When no elasticity target is supplied, it moves the magnitude by 0.10 toward the requested direction, stopping at the slider boundary. This illustrative choice is adjustable. Compound scenarios still use the provider planner.

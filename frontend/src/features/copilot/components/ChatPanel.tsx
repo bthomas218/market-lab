@@ -7,6 +7,8 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,lines,pending
 }){
   const [text,setText]=useState("");
   const log=useRef<HTMLDivElement>(null);
+  const input=useRef<HTMLTextAreaElement>(null);
+  useEffect(()=>{if(active&&open&&document.activeElement===document.body)input.current?.focus({preventScroll:true});},[lines,active,open]);
   useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[lines,pending,error,open]);
   if(!open||!active)return null;
   return <section className="tutor" aria-label={title} onKeyDown={e=>{if(e.key==="Escape")close();}}>
@@ -24,7 +26,7 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,lines,pending
       {error&&<p>{error} <button onClick={()=>send(lines.at(-1)!.content,true)}>Retry</button></p>}
     </div>
     <form onSubmit={e=>{e.preventDefault();send(text);setText("");}}>
-      <textarea autoFocus aria-label={"Ask the "+title.toLowerCase()} placeholder={name==="Tutor"?"Ask about economics…":"Ask about this chart…"} maxLength={2000} value={text}
+      <textarea ref={input} autoFocus aria-label={"Ask the "+title.toLowerCase()} placeholder={name==="Tutor"?"Ask about economics…":"Ask about this chart…"} maxLength={2000} value={text}
         onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
       <button disabled={pending||!text.trim()}>Send</button>
       <small className="block">Messages and graph settings go to OpenAI. AI can make mistakes.</small>

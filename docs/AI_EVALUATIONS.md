@@ -53,3 +53,7 @@ The original 60 live cases and strict scoring rules remain unchanged. The additi
 ## Historical Analyst
 
 Run npm test for the offline Analyst regression cases in worker/tests/analyst.test.ts and worker/tests/fixtures/analyst.ts. They exercise catalog calculations, comparisons, follow-ups, scope, invalid claims and provider errors. The live Tutor evaluation scores do not cover the Analyst.
+
+### Economist
+
+Run `npm test` for catalog-wide supply shock checks and mocked route regressions using worker/tests/fixtures/economist.ts. Tutor scores do not measure Economist behavior. With separate authorization for billable provider calls, check wheat drought, severity revision, removal with a tax retained, ambiguous gasoline drought and explanation-only prompts. Compare changes with manual controls and confirm no unrelated edits.
