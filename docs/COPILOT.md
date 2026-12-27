@@ -2,6 +2,8 @@
 
 Open Tutor on Hypothetical Market. Ask about the current graph or try “Show a $10 tax with inelastic demand and elastic supply.” Scenarios apply immediately. Undo restores the preceding economic controls until another edit. Clear conversation removes messages and follow-up context. Undo changes remains available until the next economic edit. Switching tabs cancels pending work.
 
+On phones and small tablets, use the chevron to expand chat or return to the split view with the chart. Enter sends a question and Shift+Enter inserts a line break. While an answer is pending you can draft the next question. Press Escape to close chat and return focus to its launcher.
+
 ## Local setup
 
 Run npm ci at the repository root. Copy worker/.dev.vars.example to worker/.dev.vars and set OPENAI_API_KEY. Run npm run dev. Open localhost:5173 or use localhost:4173 for preview after building. Both proxy /api to Wrangler on 8787. GET /api/health checks the worker independently of provider access.

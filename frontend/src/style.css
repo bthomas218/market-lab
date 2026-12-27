@@ -815,12 +815,105 @@ strong {
 .tutor {
   position:fixed;right:0;bottom:0;top:56px;width:min(350px,100vw);
   z-index:20;background:var(--panel);border-left:1px solid var(--line);
-  padding:16px;display:flex;flex-direction:column;gap:18px;
+  padding:8px 16px 14px;display:flex;flex-direction:column;gap:10px;
+  --tint: color-mix(in srgb, var(--blue) 9%, var(--paper));
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
-.tutor button {color:var(--blue);font-weight:600;padding:5px 0}
-.tutor button:disabled {opacity:.55}
-.tutor textarea {background:var(--paper);width:100%;border:1px solid var(--line);padding:10px;border-radius:6px}
-.tutor small {color:var(--muted)}
+.tutor button, .chatExamples summary {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  color: var(--blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tutor button:hover:enabled, .chatExamples summary:hover { background: var(--tint) }
+.tutor button:disabled { cursor: default }
+.chatHeader { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 6px }
+.chatHeader > div { flex: 1 }
+.chatHeader .chatClear { margin-right: 8px }
+.chatHeader button { color: var(--muted); width: 44px; justify-content: center; flex-shrink: 0 }
+.chatHeader p, .tutor .chatPending, .tutor .chatContext { color: var(--muted); font-size: 13px }
+.tutor [role=log] {
+  min-height: 0;
+  overscroll-behavior: contain;
+  padding: 6px;
+  margin-inline: -6px;
+  overflow-wrap: anywhere;
+}
+.tutor svg { color: inherit }
+.tutor p { margin-top: 0 }
+.tutor strong { padding: 0; border: none; background: none; font: 650 14px system-ui; display: block; margin-bottom: 5px }
+.tutor .chatPrompt {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 11px 12px;
+  line-height: 1.35;
+}
+.chatPrompt small { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap }
+.chatExamples summary { line-height: 32px }
+.chatExamples button + button { margin-top: 10px }
+.chatUser {
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-left: auto;
+  width: fit-content;
+  max-width: 94%;
+}
+.chatUser strong, .chatSources a { color: var(--blue) }
+.chatChanges, .chatError {
+  padding: 8px 12px;
+  margin-block: 8px;
+  border-left: 3px solid var(--green);
+  background: var(--paper);
+}
+.chatChanges strong { color: var(--green) }
+.chatError { border-color: var(--red) }
+.chatFacts, .chatChanges ul { padding-left: 18px; list-style: disc; font-size: 14px }
+.chatSources, .chatFacts, .tutor .chatContext { margin-top: 12px }
+.chatContext { border-top: 1px solid var(--line); padding-top: 10px }
+.chatSources a { display: block; text-decoration: underline; text-underline-offset: 3px }
+.chatJump, .chatUndo { align-self: center; border: 1px solid var(--line); background: var(--paper) }
+.chatComposer {
+  display: flex;
+  align-items: flex-end;
+  padding: 5px;
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  border-radius: 10px;
+}
+.chatComposer:focus-within { outline: 2px solid var(--blue); outline-offset: 1px }
+.chatComposer textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 7px;
+  resize: none;
+  font-size: 16px;
+  min-height: 44px;
+  max-height: 16dvh;
+  field-sizing: content;
+  outline: none;
+  caret-color: var(--blue);
+}
+.chatComposer textarea::placeholder { color: var(--muted) }
+.tutor .chatComposer button {
+  width: 44px;
+  justify-content: center;
+  color: white;
+  background: #235fc0;
+}
+.tutor .chatComposer button:hover:enabled { background: #194c9e }
+.tutor form small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.4 }
+@media (max-width: 380px) {
+  .chatHeader h2 { font-size: 16px }
+  .tutor .chatPrompt { flex-wrap: wrap; gap: 2px 8px }
+}
 @media(min-width:1300px){body:has(.tutor) main {margin-right:350px}}
 @media(max-width:1299px){.tutor {box-shadow:var(--shadow)}}
 .tutor .chatResize {display:none}
@@ -839,7 +932,6 @@ strong {
   }
   .tutor[data-expanded="true"] {height:max(calc(100dvh - 94px),340px)}
   .tutor .chatResize {display:flex;justify-content:center;flex:0 0 44px;height:44px}
-  .tutor textarea {font-size:16px}
   body:has(.tutor) .workspace article {height:calc(50dvh - 94px);min-height:300px}
 }
 

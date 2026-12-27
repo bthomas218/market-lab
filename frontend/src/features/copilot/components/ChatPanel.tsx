@@ -29,11 +29,14 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,thinking,line
   const resize=useRef<HTMLButtonElement>(null);
   const log=useRef<HTMLDivElement>(null);
   const input=useRef<HTMLTextAreaElement>(null);
-  useEffect(()=>{
-    if(!open||!active){setExpanded(false);return;}
+  function focusChat(){
     // A mobile keyboard would obscure the graph before a question is typed.
     const target=resize.current?.offsetWidth?resize.current:input.current;
     target?.focus({preventScroll:true});
+  }
+  useEffect(()=>{
+    if(!open||!active){setExpanded(false);return;}
+    focusChat();
   },[active,open]);
   useEffect(()=>{
     const viewport=window.visualViewport;
@@ -53,6 +56,12 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,thinking,line
       viewport.removeEventListener("scroll",alignSheet);
     };
   },[active,open]);
+  // A starter, Clear, Retry or Undo button can disappear while focused.
+  useEffect(()=>{
+    if(active && open && document.activeElement===document.body){
+      focusChat();
+    }
+  },[lines,active,open]);
   const latest=useRef<HTMLDivElement>(null);
   const following=useRef(true);
   const [showJump,setShowJump]=useState(false);
@@ -62,6 +71,13 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,thinking,line
     following.current=el.scrollHeight-el.scrollTop-el.clientHeight<=24;
     setShowJump(!following.current);
   }
+  useEffect(()=>{
+    const el=log.current;
+    if(!el||!lines.length)return;
+    const observer=new ResizeObserver(trackScroll);
+    observer.observe(el);
+    return ()=>observer.disconnect();
+  },[active,open,lines.length]);
   function jumpToLatest(){
     const el=log.current;
     if(!el)return;
@@ -90,8 +106,13 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,thinking,line
   },[lines,pending,error,open,active]);
   if(!open||!active)return null;
   return <section id="copilot-chat" ref={panel} className="tutor" data-expanded={expanded} aria-label={title} onKeyDown={e=>{if(e.key==="Escape")close();}}>
-    <div className="flex items-center gap-3"><h2 className="grow">{title}</h2>
-      {lines.length>0&&<button className="chatClear" onClick={clear}>Clear conversation</button>}
+    <div className="chatHeader">
+      <div><h2>{title}</h2>{subtitle}</div>
+      {lines.length>0&&<button className="chatClear" title="Clear conversation" aria-label="Clear conversation" onClick={clear}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+        </svg>
+      </button>}
       <button ref={resize} className="chatResize" aria-label={expanded?"Show chart and chat":"Expand chat"}
         onClick={()=>setExpanded(!expanded)}>
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -99,33 +120,38 @@ export function ChatPanel({name,title,intro,prompts,extra,subtitle,thinking,line
         </svg>
       </button>
       <button aria-label={"Close "+name.toLowerCase()} onClick={close}>✕</button></div>
-    {subtitle}
     {detachedUndo&&<button className="chatUndo" disabled={pending} onClick={detachedUndo}>Undo changes</button>}
     <div ref={log} onScroll={trackScroll} role="log" className="overflow-auto grow space-y-3">
       {!lines.length && <><p>{intro}</p>
         <Examples prompts={prompts} send={send}/></>}
-      {lines.map((line,i)=><div ref={i===lines.length-1?latest:undefined} key={i} className="whitespace-pre-wrap wrap-anywhere">
+      {lines.map((line,i)=><div ref={i===lines.length-1?latest:undefined} key={i} className={line.role==="user"?"chatUser":undefined}>
         <strong>{line.role==="user"?"You":name}</strong>
         {line.changes&&<div className="chatChanges">
           <strong>Simulation updated</strong>
           <ul>{line.changes.map(change=><li key={change}>{change}</li>)}</ul>
           {extra(i)}
         </div>}
-        <p>{line.content}</p>
+        <p className="whitespace-pre-wrap">{line.content}</p>
         {!line.changes&&extra(i)}</div>)}
       {pending&&<p className="chatPending">{thinking}</p>}
-      {error&&<p>{error} <button onClick={()=>send(lines.at(-1)!.content,true)}>Retry</button></p>}
+      {error&&<p className="chatError">{error} <button onClick={()=>send(lines.at(-1)!.content,true)}>Retry</button></p>}
     </div>
-    {showJump&&lines.length>0&&<button className="chatJump" onClick={()=>{jumpToLatest();input.current?.focus({preventScroll:true});}}>Jump to latest</button>}
+    {showJump&&lines.length>0&&<button className="chatJump" onClick={()=>{jumpToLatest();focusChat();}}>Jump to latest</button>}
     <form onSubmit={e=>{
       e.preventDefault();
       if(pending||!text.trim())return;
       send(text);
       setText("");
     }}>
-      <textarea ref={input} aria-label={"Ask the "+title.toLowerCase()} placeholder={name==="Tutor"?"Ask about economics…":"Ask about this chart…"} maxLength={2000} value={text}
+      <div className="chatComposer">
+        <textarea rows={1} ref={input} aria-label={"Ask "+title} placeholder={name==="Tutor"?"Ask about economics…":"Ask about this chart…"} maxLength={2000} value={text}
         onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
-      <button disabled={pending||!text.trim()}>Send</button>
+        <button aria-label="Send" title="Send" disabled={pending||!text.trim()}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20V4m-7 7 7-7 7 7"/>
+          </svg>
+        </button>
+      </div>
       <small className="block">Messages and graph settings go to OpenAI. AI can make mistakes.</small>
     </form>
   </section>;
