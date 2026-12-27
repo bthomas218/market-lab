@@ -164,3 +164,5 @@ The Historical chart and Analyst read the same loaded observation. The worker re
 ### Real World Economist
 
 The browser and worker share world simulation, file control validation and Economist command execution in shared/. POST /api/economist resolves catalog data, requests a structured scenario plan and qualitative mechanism, checks requested controls and runs the solver before producing comparisons. The browser validates and solves the batch again before applying it atomically. The Historical Analyst remains read-only. Manual controls remain available offline.
+
+The production Wrangler environment packages frontend/dist with the marketlab Worker. Static assets serve the browser app and /api/* runs through Hono first. The release workflow supplies the exact workers.dev origin. The default production allowlist is empty so assistant requests fail closed without configuration. See [Maintenance](MAINTENANCE.md).

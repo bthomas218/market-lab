@@ -1,0 +1,48 @@
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: production
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: checks
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ORIGIN: ${{ vars.PRODUCTION_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Publish verified revision
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          [[ "$ORIGIN" =~ ^https://marketlab\.[a-z0-9-]+\.workers\.dev$ ]]
+          wrangler=../node_modules/.bin/wrangler
+          "$wrangler" secret list --env production --format json | jq -e 'any(.[]; .name == "OPENAI_API_KEY")'
+          "$wrangler" deploy --env production --var "ALLOWED_ORIGIN:$ORIGIN" | tee "$RUNNER_TEMP/release.log"
+          echo "Released $GITHUB_SHA to $ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+          grep 'Version ID' "$RUNNER_TEMP/release.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check public release
+        run: |
+          for attempt in {1..6}; do
+            node scripts/smoke.mjs "$ORIGIN" && exit 0
+            sleep 5
+          done
+          exit 1

@@ -8,7 +8,7 @@ On phones and small tablets, use the chevron to expand chat or return to the spl
 
 Run npm ci at the repository root. Copy worker/.dev.vars.example to worker/.dev.vars and set OPENAI_API_KEY. Run npm run dev. Open localhost:5173 or use localhost:4173 for preview after building. Both proxy /api to Wrangler on 8787. GET /api/health checks the worker independently of provider access.
 
-For deployment, configure OPENAI_API_KEY with `npx wrangler secret put OPENAI_API_KEY` in worker/. Set ALLOWED_ORIGIN to the exact frontend origin in wrangler.jsonc. Route /api/* on that origin to the worker. OPENAI_MODEL defaults to gpt-5.4-mini. Never use a VITE_ secret.
+For production follow the [release guide](MAINTENANCE.md). Store OPENAI_API_KEY only in the production Worker. The release workflow sets ALLOWED_ORIGIN from PRODUCTION_ORIGIN. OPENAI_MODEL defaults to gpt-5.4-mini. Never use a VITE_ secret.
 
 ## Contract
 

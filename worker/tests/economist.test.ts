@@ -131,3 +131,16 @@ test("common scenarios execute in sequence without provider interpretation", asy
   assert.doesNotMatch(invalid.text, /quota/);
   assert.equal(provider.mock.callCount(), 0);
 });
+
+test("economist rejects unavailable and rate-limited requests before provider access", async () => {
+  const origin = "https://marketlab.example";
+  const request = (key: string) => app.request("/api/economist", {
+    method: "POST", headers: {origin, "content-type": "application/json"},
+    body: JSON.stringify(question()),
+  }, {
+    ALLOWED_ORIGIN: origin, OPENAI_API_KEY: key,
+    TUTOR_RATE_LIMITER: {limit: async () => ({success: false})},
+  });
+  assert.equal((await request("")).status, 503);
+  assert.equal((await request("fake")).status, 429);
+});
